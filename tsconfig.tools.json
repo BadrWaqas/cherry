@@ -18,5 +18,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["scripts", "validation", "tests", "src/core", "src/engine/uci.ts", "src/engine/types.ts", "src/engine/analyzeGame.ts"]
+  "include": ["scripts", "validation", "tests", "src/core", "src/sources", "src/engine/uci.ts", "src/engine/types.ts", "src/engine/analyzeGame.ts"]
 }

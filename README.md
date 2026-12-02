@@ -61,7 +61,7 @@ Cherry uses the [stockfish.js](https://github.com/nmrugg/stockfish.js) build of 
 
 Each position is analysed independently. Cherry sends the full move history (so the engine sees repetitions, castling rights and en passant exactly as in the game) and clears the hash first. Checkmate, stalemate and draws by rule are scored by the rules, without asking the engine.
 
-**Why several single-threaded engines instead of one multi-threaded one?** Multi-threaded Stockfish needs `SharedArrayBuffer`, which needs COOP/COEP headers. Measured at a fixed depth, though, it was *slower*: with 4 threads Stockfish searched 54 million nodes to reach depth 16 in one test position, against 3.3 million on one thread, and its results change from run to run. Cherry instead runs up to 6 single-threaded engines in parallel, each on different positions:
+**Why several single-threaded engines instead of one multi-threaded one?** Multi-threaded Stockfish needs `SharedArrayBuffer`, which needs COOP/COEP headers. Measured at a fixed depth, though, it was *slower*: with 4 threads Stockfish searched 54 million nodes to reach depth 16 in one test position, against 3.3 million on one thread, and its results change from run to run. Cherry instead runs up to 6 single-threaded engines in parallel (4 on phones), each on different positions:
 
 | One 72-move game, depth 16 | Time |
 |---|---|
@@ -70,6 +70,25 @@ Each position is analysed independently. Cherry sends the full move history (so 
 | 4 engines in parallel | 20 s |
 
 Because every position starts from a clean hash, the results are identical however many engines run, and Cherry works on any static host.
+
+### Speed
+
+A review appears in about two seconds and then sharpens live:
+
+1. **Quick pass.** Every position is searched to depth 12 (one line). That is enough for a complete, rougher review: the eval graph, labels and an approximate accuracy (shown as "~72"). Moves still waiting for the full analysis are marked "~", and the Chess.com-style estimate is hidden until the end.
+2. **Final pass.** The positions around the key moments are analysed first, then the game from the start, and whatever move you are looking at jumps the queue. A move switches to its final label once both of its positions are done. The finished review is exactly what the full analysis alone would give.
+3. **Saved reviews.** Finished analyses are kept in the browser (IndexedDB), so reopening a game is instant. Settings has a button to clear them.
+
+Engines start while you pick a game, phones run at most 4 (more didn't help on 4 fast + 4 slow cores), and near the end idle engines duplicate any position still running on a slow core (the first answer wins; results are identical either way).
+
+Measured with the speed-test page ([`/bench.html`](bench.html), not linked from the app) on three public 36–44 move Lichess games, depth 16:
+
+| | Before: review appears | After: review appears | Final numbers (before → after) |
+|---|---|---|---|
+| Laptop (i5-13420H) | 18–40 s | **1.5–2.1 s** | 81 s → 83 s for all three |
+| Simulated phone (4 fast + 4 slow cores) | 17–38 s | **1.3–1.9 s** | 80 s → 86 s for all three |
+
+The final numbers take about as long as before, because the final analysis is deliberately unchanged: a faster search (one line plus a targeted second-best move) was tested and came out slightly less accurate, so it wasn't adopted (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the phone was simulated by pinning the browser to 4 performance and 4 efficiency cores; open `/bench.html` on a real phone to measure it.
 
 ### Win%
 
@@ -141,6 +160,7 @@ Correctness matters more than looks here, so Cherry is checked against real game
 | Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.71 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
 | Chess.com-style estimate (355 reviewed games, ratings 600–2500) | About **3 points** from Chess.com on average in every rating band, tested on players the fit never saw; 80% of results within 5 points, 90% within 7 |
 | Determinism | Re-running the same games gives identical numbers, whatever the number of parallel engines |
+| One line + targeted second-best search (a faster search, tested and not adopted) | Every measure came out slightly worse (e.g. accuracy gap to Lichess 2.14 → 2.49, Chess.com correlation 0.713 → 0.685), so Cherry keeps two lines for its final numbers |
 
 Reproduce it with:
 
@@ -151,7 +171,7 @@ npm run validate -- --chesscom-user <name>   # analyse everything (see validatio
 npx tsx validation/report.ts                 # write validation/REPORT.md
 ```
 
-There are also 100 unit tests covering mate scores, checkmate and stalemate, promotion and underpromotion, castling, en passant, custom FEN starts (including Black to move first), PGNs with comments, NAGs and nested variations, multi-game files, impossible positions, the UCI protocol, and two real Lichess games whose accuracy and judgments Cherry must reproduce move by move.
+There are also about 130 unit tests covering mate scores, checkmate and stalemate, promotion and underpromotion, castling, en passant, custom FEN starts (including Black to move first), PGNs with comments, NAGs and nested variations, multi-game files, impossible positions, the UCI protocol, and two real Lichess games whose accuracy and judgments Cherry must reproduce move by move.
 
 ## Credits and license
 

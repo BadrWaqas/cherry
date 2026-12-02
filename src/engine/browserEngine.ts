@@ -23,6 +23,7 @@ export interface EngineChoice {
   strength: EngineStrength
   /** How many engines to run in parallel. */
   workers: number
+  /** Engine script (served with the site). */
   scriptUrl: string
   /** Remote .wasm to download first (full network only). */
   wasmUrl: string | null
@@ -30,52 +31,58 @@ export interface EngineChoice {
   label: string
 }
 
+/** Uncompressed size of the full network's .wasm; the CDN sends it gzipped without a length. */
+const FULL_WASM_BYTES = 99_169_054
+
 export function chooseEngine(strength: EngineStrength): EngineChoice {
   const cores = navigator.hardwareConcurrency || 2
   // Leave a core for the page. The full network uses ~100 MB per engine, so cap it lower.
   const maxWorkers = strength === 'lite' ? 6 : 2
   const workers = Math.max(1, Math.min(cores - 1, maxWorkers))
   const base = `${import.meta.env.BASE_URL}engine/`
-  let scriptUrl: string
-  let wasmUrl: string | null = null
-  if (strength === 'lite') {
-    scriptUrl = `${base}stockfish-19-lite-single.js`
-  } else {
-    wasmUrl = FULL_WASM_URL
-    // The engine script reads its .wasm location from the URL hash.
-    scriptUrl = `${base}stockfish-19-single.js#${encodeURIComponent(FULL_WASM_URL)}`
-  }
+  const scriptUrl = `${base}${strength === 'lite' ? 'stockfish-19-lite-single.js' : 'stockfish-19-single.js'}`
+  const wasmUrl = strength === 'full' ? FULL_WASM_URL : null
   const label = `Stockfish 19 ${strength === 'lite' ? 'Lite' : 'Full'} · ${workers} engine${workers > 1 ? 's' : ''} in parallel`
   return { strength, workers, scriptUrl, wasmUrl, hashMb: 32, label }
 }
 
-const prefetched = new Set<string>()
+const downloaded = new Map<string, string>()
 
 /**
- * Downloads the full network's .wasm with progress before starting the
- * workers; their own requests are then served from the browser cache. Lite
- * engines are small and served locally, so this is a no-op for them.
+ * Returns the URL to start engine workers from. For the full network the
+ * .wasm is downloaded once here (with progress) into an in-memory blob, and
+ * every worker loads it from that blob: when several workers fetched the
+ * 99 MB file themselves, the engine's loader failed and hung.
  */
-export async function prefetchEngine(choice: EngineChoice, onProgress: (percent: number | null) => void): Promise<void> {
-  const url = choice.wasmUrl
-  if (!url || prefetched.has(url)) return
-  let res: Response
-  try {
-    res = await fetch(url, { mode: 'cors' })
-  } catch {
-    throw new Error('Couldn’t download the full engine. Check your connection, or switch to the Lite engine.')
+export async function prepareEngine(choice: EngineChoice, onProgress: (percent: number | null) => void): Promise<string> {
+  const remote = choice.wasmUrl
+  if (!remote) return choice.scriptUrl
+  let blobUrl = downloaded.get(remote)
+  if (!blobUrl) {
+    let res: Response
+    try {
+      res = await fetch(remote, { mode: 'cors' })
+    } catch {
+      throw new Error('Couldn’t download the full engine. Check your connection, or switch to the Lite engine.')
+    }
+    if (!res.ok || !res.body) throw new Error(`Couldn’t download the full engine (HTTP ${res.status}).`)
+    const total = Number(res.headers.get('content-length')) || FULL_WASM_BYTES
+    const reader = res.body.getReader()
+    const chunks: Uint8Array[] = []
+    let loaded = 0
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      chunks.push(value)
+      loaded += value.byteLength
+      onProgress(Math.min(0.99, loaded / total))
+    }
+    blobUrl = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'application/wasm' }))
+    downloaded.set(remote, blobUrl)
   }
-  if (!res.ok || !res.body) throw new Error(`Couldn’t download the full engine (HTTP ${res.status}).`)
-  const total = Number(res.headers.get('content-length')) || 0
-  const reader = res.body.getReader()
-  let loaded = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    loaded += value.byteLength
-    onProgress(total ? Math.min(1, loaded / total) : null)
-  }
-  prefetched.add(url)
+  onProgress(1)
+  // The engine script reads its .wasm location from the URL hash.
+  return `${choice.scriptUrl}#${encodeURIComponent(blobUrl)}`
 }
 
 class WorkerTransport implements UciTransport {
@@ -103,10 +110,15 @@ class WorkerTransport implements UciTransport {
   }
 }
 
-/** Starts `choice.workers` engines in Web Workers. */
-export function createEnginePool(choice: EngineChoice): Engine[] {
+/** Starts `choice.workers` engines in Web Workers from a URL returned by prepareEngine. */
+export function createEnginePool(choice: EngineChoice, scriptUrl: string): Engine[] {
   return Array.from(
     { length: choice.workers },
-    (_, i) => new UciEngine(new WorkerTransport(choice.scriptUrl), { name: `${choice.label} #${i + 1}`, hashMb: choice.hashMb }),
+    (_, i) =>
+      new UciEngine(new WorkerTransport(scriptUrl), {
+        name: `${choice.label} #${i + 1}`,
+        hashMb: choice.hashMb,
+        initTimeoutMs: 60_000,
+      }),
   )
 }

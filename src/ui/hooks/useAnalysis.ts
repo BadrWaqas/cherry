@@ -3,7 +3,7 @@ import { parseGame } from '../../core/chess/pgn'
 import { loadOpeningBook } from '../../core/openings/book'
 import { buildReview, type GameReview } from '../../core/review/buildReview'
 import { analyzeGame } from '../../engine/analyzeGame'
-import { chooseEngine, createEnginePool, prefetchEngine, type EngineChoice } from '../../engine/browserEngine'
+import { chooseEngine, createEnginePool, prepareEngine, type EngineChoice } from '../../engine/browserEngine'
 import type { Engine } from '../../engine/types'
 import type { GameSummary } from '../../sources/types'
 import type { Settings } from '../settings'
@@ -18,11 +18,11 @@ export type AnalysisState =
 /** Keeps the engine pool alive between games; replaced when the settings change. */
 let cached: { key: string; engines: Engine[] } | null = null
 
-function getEngines(choice: EngineChoice): Engine[] {
-  const key = `${choice.scriptUrl}|${choice.workers}`
+function getEngines(choice: EngineChoice, scriptUrl: string): Engine[] {
+  const key = `${scriptUrl}|${choice.workers}`
   if (cached?.key === key) return cached.engines
   dropEngines()
-  cached = { key, engines: createEnginePool(choice) }
+  cached = { key, engines: createEnginePool(choice, scriptUrl) }
   return cached.engines
 }
 
@@ -45,10 +45,10 @@ export function useAnalysis() {
       const bookPromise = loadOpeningBook().catch(() => null)
 
       setState({ status: 'loading-engine', engine: choice.label, percent: null })
-      await prefetchEngine(choice, (percent) =>
+      const scriptUrl = await prepareEngine(choice, (percent) =>
         setState({ status: 'loading-engine', engine: choice.label, percent }),
       )
-      const evals = await analyzeGame(game, getEngines(choice), {
+      const evals = await analyzeGame(game, getEngines(choice, scriptUrl), {
         depth: settings.depth,
         multiPv: 2,
         signal: ctrl.signal,

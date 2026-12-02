@@ -5,6 +5,8 @@ export interface UciEngineOptions {
   name: string
   threads?: number
   hashMb?: number
+  /** Give up if the engine hasn't answered "uci" by then (e.g. it failed to load). */
+  initTimeoutMs?: number
 }
 
 /**
@@ -48,7 +50,15 @@ export class UciEngine implements Engine {
 
   init(): Promise<void> {
     this.ready ??= this.run(async () => {
-      await this.sendAndWait('uci', (l) => l === 'uciok')
+      const timeout = this.options.initTimeoutMs
+      const timer = timeout
+        ? setTimeout(() => this.fail(new Error('The engine didn’t start in time. Try again, or switch to the Lite engine.')), timeout)
+        : null
+      try {
+        await this.sendAndWait('uci', (l) => l === 'uciok')
+      } finally {
+        if (timer) clearTimeout(timer)
+      }
       if (this.options.threads && this.options.threads > 1) {
         this.transport.send(`setoption name Threads value ${this.options.threads}`)
       }

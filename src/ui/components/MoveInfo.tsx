@@ -1,4 +1,4 @@
-import { CLASSIFICATION_LABEL } from '../../core/classify/types'
+import type { Classification } from '../../core/classify/types'
 import { formatScore } from '../../core/eval/score'
 import type { MoveReview } from '../../core/review/buildReview'
 import { ClassIcon } from './ClassIcon'
@@ -15,18 +15,21 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
   const { classification, facts } = move
   const moveText = `${move.move.moveNumber}${move.move.color === 'w' ? '.' : '...'} ${move.move.san}`
   const showBest = !facts.playedIsBest && move.bestMoveSan && classification !== 'book'
+  const isBad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(classification)
 
   return (
     <div className="move-info">
       <div className="move-info__head">
         <ClassIcon type={classification} size="md" />
         <strong>
-          {moveText} is {article(classification)} {CLASSIFICATION_LABEL[classification].toLowerCase()} move
+          {moveText} {VERDICT[classification]}
         </strong>
         <span className="move-info__eval">{formatScore(move.scoreAfter)}</span>
       </div>
       <ul className="move-info__facts">
-        {showBest && <li>Best was {move.bestMoveSan}</li>}
+        {showBest && (
+          <li>{isBad ? `Best was ${move.bestMoveSan}` : `Engine’s top choice: ${move.bestMoveSan}`}</li>
+        )}
         {facts.deliversMate && <li>Checkmate.</li>}
         {facts.missedMateIn != null && <li>Missed a forced mate in {facts.missedMateIn}.</li>}
         {facts.allowsMateIn != null && <li>Allows mate in {facts.allowsMateIn}.</li>}
@@ -46,6 +49,15 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
   )
 }
 
-function article(c: string): string {
-  return /^[aeiou]/i.test(c) ? 'an' : 'a'
+const VERDICT: Record<Classification, string> = {
+  brilliant: 'is brilliant',
+  great: 'is a great move',
+  best: 'is best',
+  excellent: 'is excellent',
+  good: 'is good',
+  book: 'is a book move',
+  inaccuracy: 'is an inaccuracy',
+  mistake: 'is a mistake',
+  miss: 'is a miss',
+  blunder: 'is a blunder',
 }

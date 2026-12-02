@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cherry · speed test</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; line-height: 1.45; color: #1d1d1d; background: #f6f6f6; }
+      h1 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+      button { font: inherit; padding: 0.6rem 1rem; margin: 0 0.5rem 0.5rem 0; border-radius: 6px; border: 1px solid #999; background: #fff; }
+      button:disabled { opacity: 0.5; }
+      pre { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid #d4d4d4; padding: 0.75rem; font-size: 0.8rem; min-height: 6rem; }
+      .muted { color: #666; font-size: 0.9rem; }
+      #status { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Cherry speed test</h1>
+    <p class="muted">
+      Times how long Cherry takes to review three public Lichess games on this device, the old way and the new way.
+      Keep this page open and the screen on until it finishes; switching apps pauses the engines. Plugging the phone in
+      helps keep its speed steady.
+    </p>
+    <div>
+      <button id="quick">Short test (1 game, about 3 min on a phone)</button>
+      <button id="full">Full test (3 games, about 10 min on a phone)</button>
+    </div>
+    <p id="status" role="status"></p>
+    <pre id="out"></pre>
+    <button id="copy" disabled>Copy results</button>
+    <script type="module" src="/src/bench/main.ts"></script>
+  </body>
+</html>

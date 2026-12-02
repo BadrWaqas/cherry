@@ -35,5 +35,8 @@
     "vitest": "^5.1.2"
   },
   "license": "GPL-3.0-or-later",
-  "description": "Free, open-source chess game reviewer that runs Stockfish in your browser."
+  "description": "Free, open-source chess game reviewer that runs Stockfish in your browser.",
+  "engines": {
+    "node": ">=22.12"
+  }
 }

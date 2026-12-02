@@ -13,7 +13,7 @@ Paste a PGN or pick a recent game from Chess.com or Lichess, and Cherry analyses
 
 ## Run it locally
 
-You need Node.js 20 or newer.
+You need Node.js 22.12 or newer.
 
 ```bash
 git clone https://github.com/BadrWaqas/cherry.git

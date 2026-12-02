@@ -21,10 +21,11 @@ interface LichessResult {
   bestMoveAgreementOnJudgedMoves: number | null
 }
 interface ChessComResult {
+  moveStats?: Record<Side, { mean: number | null; harmonic: number | null; worst: string | null }>
   url: string
   timeClass: string
   ratings: Record<Side, number | null>
-  userColor: Side
+  userColor: Side | null
   plies: number
   chesscom: Record<Side, number>
   cherry: Record<Side, number | null>
@@ -90,6 +91,28 @@ if (base) {
   out.push(`| Inaccuracy/mistake/blunder counts identical to Lichess | **${countsExact} / ${accPairs.length}** |`, '')
 }
 
+// ---------- Configurations ----------
+if (lichessRuns.length > 1) {
+  out.push('## Engine settings compared against Lichess', '')
+  out.push(
+    'The same games analysed by Cherry with different engine settings. Lichess analyses requested games with the full network at 1,000,000 nodes per move and one line per position.',
+    '',
+  )
+  out.push('| Cherry setting | Mean accuracy diff | Mean abs diff | Largest diff | Mean eval diff | I/M/B total (Lichess → Cherry) | Same best move |')
+  out.push('|---|---|---|---|---|---|---|')
+  for (const run of lichessRuns) {
+    const g = run.games
+    const d = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.cherry.accuracy[sd]! - x.lichess.accuracy[sd]!))
+    const tot = (who: 'lichess' | 'cherry') =>
+      (['inaccuracy', 'mistake', 'blunder'] as (keyof Counts)[]).map((k) => g.reduce((t, x) => t + x[who].counts.w[k] + x[who].counts.b[k], 0)).join('/')
+    const agree = g.map((x) => x.bestMoveAgreementOnJudgedMoves).filter((x): x is number => x != null)
+    out.push(
+      `| ${label(run.meta)} | ${sgn(mean(d))} | ${mean(d.map(Math.abs)).toFixed(1)} | ${sgn(d.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0))} | ${mean(g.map((x) => x.evals.meanWin)).toFixed(1)}% | ${tot('lichess')} → ${tot('cherry')} | ${mean(agree).toFixed(0)}% |`,
+    )
+  }
+  out.push('')
+}
+
 // ---------- Layer 2 ----------
 for (const run of lichessRuns.sort((a, b) => a.meta.engine.localeCompare(b.meta.engine))) {
   const g = run.games
@@ -133,11 +156,17 @@ for (const run of ccRuns.sort((a, b) => a.meta.engine.localeCompare(b.meta.engin
   out.push(`| Mean absolute difference | ${mean(diffs.map(Math.abs)).toFixed(1)} |`)
   out.push(`| Correlation (Pearson r) | ${pearson(pairs.map((p) => p.cc), pairs.map((p) => p.ch)).toFixed(2)} |`)
   out.push(`| Within 5 points | ${pairs.filter((p) => Math.abs(p.ch - p.cc) <= 5).length} / ${pairs.length} |`, '')
-  out.push('| Game | Type | Ratings | White (Chess.com → Cherry) | Black (Chess.com → Cherry) |', '|---|---|---|---|---|')
+  out.push(
+    '"Avg / harmonic" are the mean and harmonic mean of Cherry’s per-move accuracies. A low harmonic mean next to a normal average means one or two very bad moves, which Lichess’s method (and so Cherry) punishes much harder than Chess.com does.',
+    '',
+  )
+  out.push('| Game | Type | Ratings | White: Chess.com → Cherry | White avg / harmonic | Black: Chess.com → Cherry | Black avg / harmonic | Worst move (W; B) |')
+  out.push('|---|---|---|---|---|---|---|---|')
   for (const x of g) {
-    const mark = (s: Side) => (s === x.userColor ? ' (you)' : '')
+    const mark = (sd: Side) => (sd === x.userColor ? ' (you)' : '')
+    const ms = (sd: Side) => (x.moveStats ? `${f1(x.moveStats[sd].mean)} / ${f1(x.moveStats[sd].harmonic)}` : '–')
     out.push(
-      `| [link](${x.url}) | ${x.timeClass} | ${x.ratings.w}–${x.ratings.b} | ${x.chesscom.w.toFixed(1)} → ${f1(x.cherry.w)}${mark('w')} | ${x.chesscom.b.toFixed(1)} → ${f1(x.cherry.b)}${mark('b')} |`,
+      `| [link](${x.url}) | ${x.timeClass} | ${x.ratings.w}–${x.ratings.b} | ${x.chesscom.w.toFixed(1)} → ${f1(x.cherry.w)}${mark('w')} | ${ms('w')} | ${x.chesscom.b.toFixed(1)} → ${f1(x.cherry.b)}${mark('b')} | ${ms('b')} | ${x.moveStats ? `${x.moveStats.w.worst}; ${x.moveStats.b.worst}` : '–'} |`,
     )
   }
   out.push('')

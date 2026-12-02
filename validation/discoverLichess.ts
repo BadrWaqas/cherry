@@ -8,8 +8,8 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fetchLichessRaw, type LichessGame } from '../src/sources/lichess'
+import { USER_AGENT } from './userAgent'
 
-export const USER_AGENT = 'Cherry-validation/0.1 (open-source chess game reviewer)'
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function getJsonLines(url: string): Promise<unknown[]> {
@@ -74,6 +74,4 @@ async function main() {
   console.log(`saved ${games.length} games`)
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1].endsWith('discoverLichess.ts')) {
-  await main()
-}
+await main()

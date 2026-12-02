@@ -18,7 +18,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { parseGame } from '../src/core/chess/pgn'
-import { gameAccuracy } from '../src/core/accuracy/accuracy'
+import { gameAccuracy, harmonicMean } from '../src/core/accuracy/accuracy'
 import { lichessJudgment } from '../src/core/classify/judgment'
 import type { Judgment } from '../src/core/classify/types'
 import { cappedCp, cp, type Score } from '../src/core/eval/score'
@@ -40,7 +40,7 @@ const ENGINE = (args.get('engine') ?? 'lite') as 'lite' | 'full'
 const DEPTH = Number(args.get('depth') ?? 16)
 const POOL = Number(args.get('pool') ?? Math.max(1, Math.min(cpus().length - 1, ENGINE === 'full' ? 3 : 6)))
 const ONLY = args.get('only')
-const CC_USER = (args.get('chesscom-user') ?? 'chefbadr').toLowerCase()
+const CC_USER = args.get('chesscom-user')?.toLowerCase() ?? null
 const CC_GAMES = Number(args.get('chesscom-games') ?? 25)
 const LI_GAMES = Number(args.get('lichess-games') ?? 18)
 const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
@@ -184,7 +184,8 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
       const t0 = Date.now()
       const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, multiPv: MULTIPV })
       const review = buildReview(game, evals, book)
-      const userColor: Color = g.white.username.toLowerCase() === CC_USER ? 'w' : 'b'
+      const userColor: Color | null =
+        g.white.username.toLowerCase() === CC_USER ? 'w' : g.black.username.toLowerCase() === CC_USER ? 'b' : null
       results.push({
         url: g.url,
         timeClass: g.time_class,
@@ -195,6 +196,20 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
         cherry: { w: round1(review.accuracy.white), b: round1(review.accuracy.black) },
         counts: review.counts,
         judgmentCounts: review.judgmentCounts,
+        moveStats: (['w', 'b'] as Color[]).reduce(
+          (acc, side) => {
+            const ms = review.moves.filter((m) => m.move.color === side)
+            const accs = ms.map((m) => m.accuracy)
+            const worst = ms.reduce((a, b) => (b.accuracy < a.accuracy ? b : a), ms[0])
+            acc[side] = {
+              mean: round1(accs.reduce((a, b) => a + b, 0) / accs.length),
+              harmonic: round1(harmonicMean(accs)),
+              worst: worst ? `${worst.move.moveNumber}${side === 'w' ? '.' : '...'}${worst.move.san} (${worst.accuracy.toFixed(0)}%)` : null,
+            }
+            return acc
+          },
+          {} as Record<Color, { mean: number | null; harmonic: number | null; worst: string | null }>,
+        ),
       })
       console.log(
         `[chess.com ${n + 1}/${games.length}] CC ${g.accuracies!.white.toFixed(1)}/${g.accuracies!.black.toFixed(1)}` +

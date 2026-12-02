@@ -121,13 +121,25 @@ Chess.com's exact rules are private. Cherry matches Lichess's published method a
 
 ## Validation
 
-Correctness matters more than looks here, so Cherry is checked three ways (full results in [`validation/REPORT.md`](validation/REPORT.md)):
+Correctness matters more than looks here, so Cherry is checked against real games (full tables and explanations in [`validation/REPORT.md`](validation/REPORT.md)):
 
-1. **Formulas:** Lichess's own per-move evals are fed through Cherry's maths. This tests the formulas with no engine involved.
-2. **End to end:** Cherry's engine analyses the same games, and its evals, accuracy and counts are compared with Lichess's.
-3. **Chess.com:** Cherry's accuracy is compared with Chess.com's on reviewed games.
+| Check | Result |
+|---|---|
+| Lichess's own evals through Cherry's maths (18 games, 36 players) | Accuracy matches Lichess for **35/36** players after rounding (36/36 with Lichess's stored start eval), and all **222/222** Lichess judgments are reproduced with the same severity |
+| Cherry's engine vs Lichess's analysis (Lite, depth 16) | Accuracy differs by **2.1** points on average, with no bias (−0.1). Inaccuracies/mistakes/blunders total 95/42/84 against Lichess's 100/37/85 |
+| Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.71 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
+| Determinism | Re-running the same games gives identical numbers, whatever the number of parallel engines |
 
-There are also 90+ unit tests covering mate scores, checkmate and stalemate, promotion and underpromotion, castling, en passant, custom FEN starts (including Black to move first), PGNs with comments, NAGs and nested variations, multi-game files, impossible positions, and two real Lichess games whose accuracy and judgments Cherry must reproduce move by move.
+Reproduce it with:
+
+```bash
+npx tsx validation/discoverLichess.ts        # find public games Lichess has analysed
+npx tsx validation/fetchChessCom.ts <name>   # download a Chess.com player's recent games
+npm run validate -- --chesscom-user <name>   # analyse everything (see validation/run.ts for options)
+npx tsx validation/report.ts                 # write validation/REPORT.md
+```
+
+There are also 100 unit tests covering mate scores, checkmate and stalemate, promotion and underpromotion, castling, en passant, custom FEN starts (including Black to move first), PGNs with comments, NAGs and nested variations, multi-game files, impossible positions, the UCI protocol, and two real Lichess games whose accuracy and judgments Cherry must reproduce move by move.
 
 ## Credits and license
 

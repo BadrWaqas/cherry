@@ -2,7 +2,7 @@
  * Validates Cherry against Lichess's own analysis and Chess.com's accuracy.
  *
  *   npm run validate -- [--engine lite|full] [--depth 16] [--second-line targeted|multipv|none]
- *                       [--pool 6] [--only lichess|chesscom] [--chesscom-sample]
+ *                       [--pool 6] [--only lichess|chesscom] [--chesscom-sample] [--chesscom-sample-file f]
  *                       [--lichess-file validation/cache/lichess-games.json] [--tag name] [--out-dir validation/results]
  *                       [--chesscom-user name] [--chesscom-games 25] [--lichess-games 18]
  *
@@ -46,6 +46,7 @@ const CC_USER = args.get('chesscom-user')?.toLowerCase() ?? null
 const CC_GAMES = Number(args.get('chesscom-games') ?? 25)
 /** Analyse the rating-spread sample from sampleChessCom.ts instead of one player's archives. */
 const CC_SAMPLE = args.has('chesscom-sample')
+const CC_SAMPLE_FILE = args.get('chesscom-sample-file') ?? 'validation/cache/cc-sample.json'
 const LI_GAMES = Number(args.get('lichess-games') ?? 18)
 const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
 /** How the second-best move is found: multipv (two lines everywhere, Cherry's default), targeted (experiment) or none. */
@@ -185,7 +186,7 @@ async function validateLichess(book: Awaited<ReturnType<typeof loadOpeningBook>>
 async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>>) {
   let games: ChessComGame[]
   if (CC_SAMPLE) {
-    games = JSON.parse(readFileSync('validation/cache/cc-sample.json', 'utf8')) as ChessComGame[]
+    games = JSON.parse(readFileSync(CC_SAMPLE_FILE, 'utf8')) as ChessComGame[]
   } else {
     const files = readdirSync('validation/cache').filter((f) => /^cc-\d{4}-\d{2}\.json$/.test(f)).sort().reverse()
     const all: ChessComGame[] = files.flatMap((f) => (JSON.parse(readFileSync(`validation/cache/${f}`, 'utf8')).games as ChessComGame[]).reverse())

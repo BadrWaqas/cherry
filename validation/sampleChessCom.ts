@@ -7,6 +7,11 @@
  * need games.
  *
  *   npx tsx validation/sampleChessCom.ts [--per-band 60] [--max-players 1500] [--seed 1]
+ *        [--out validation/cache/cc-sample.json] [--bands 2] [--exclude validation/cache/cc-sample.json]
+ *
+ * --bands limits sampling to some bands (0-based indices into BANDS, comma
+ * separated). --exclude skips every player and game in another sample file,
+ * so a fresh sample shares no players with it (for out-of-sample checks).
  *
  * Writes validation/cache/cc-sample.json (raw games; not committed).
  */
@@ -19,7 +24,9 @@ process.argv.slice(2).forEach((a, i, all) => a.startsWith('--') && args.set(a.sl
 const PER_BAND = Number(args.get('per-band') ?? 60)
 const MAX_PLAYERS = Number(args.get('max-players') ?? 1500)
 const PER_PLAYER = 3
-const OUT = 'validation/cache/cc-sample.json'
+const OUT = args.get('out') ?? 'validation/cache/cc-sample.json'
+const ONLY_BANDS = args.get('bands')?.split(',').map(Number) ?? null
+const EXCLUDE = args.get('exclude') ?? null
 
 /** Rating bands, by the average rating of the two players. */
 export const BANDS: [number, number][] = [
@@ -77,6 +84,14 @@ async function main() {
   }
 
   const visited = new Set<string>()
+  if (EXCLUDE) {
+    for (const g of JSON.parse(readFileSync(EXCLUDE, 'utf8')) as ChessComGame[]) {
+      seenGames.add(g.url)
+      for (const m of g.pgn!.matchAll(/^\[(?:White|Black) "([^"]*)"\]/gm)) visited.add(m[1].toLowerCase())
+    }
+    console.log(`excluding ${visited.size} players from ${EXCLUDE}`)
+  }
+  if (ONLY_BANDS) BANDS.forEach((_, i) => !ONLY_BANDS.includes(i) && (counts[i] = PER_BAND))
   const byBand: string[][] = BANDS.map(() => [])
   const unknown: string[] = []
   const titled: string[] = []

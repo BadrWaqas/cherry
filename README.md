@@ -87,8 +87,9 @@ Measured with the speed-test page ([`/bench.html`](bench.html), not linked from 
 |---|---|---|---|
 | Laptop (i5-13420H) | 18–40 s | **1.5–2.1 s** | 81 s → 83 s for all three |
 | Simulated phone (4 fast + 4 slow cores) | 17–38 s | **1.3–1.9 s** | 80 s → 86 s for all three |
+| Samsung Galaxy A54 (Chrome) | 42–95 s | **2.5–4.4 s** | 198 s → 199 s for all three |
 
-The final numbers take about as long as before, because the final analysis is deliberately unchanged: a faster search (one line plus a targeted second-best move) was tested and came out slightly less accurate, so it wasn't adopted (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the phone was simulated by pinning the browser to 4 performance and 4 efficiency cores; open `/bench.html` on a real phone to measure it.
+The final numbers take about as long as before, because the final analysis is deliberately unchanged: a faster search (one line plus a targeted second-best move) was tested and came out slightly less accurate, so it wasn't adopted (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the simulated phone pins the browser to 4 performance and 4 efficiency cores of the laptop; the real A54 turned out about 2.5× slower than that. On the A54, 4 engines finished the final pass slightly faster than 5 or 6 (199 s against 204 s and 212 s for all three games).
 
 ### Win%
 

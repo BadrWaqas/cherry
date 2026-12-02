@@ -1,0 +1,87 @@
+{
+ "_method": "A54 seconds = quick review time on the A54 + simulated final-pass time x (A54 / simulated) ratio of the current setting, per game. Ratios: 4.22, 4.10, 4.20",
+ "lite-d16": {
+  "simSeconds": [
+   20.1,
+   10.5,
+   14.3
+  ],
+  "a54Seconds": [
+   87.4,
+   47.4,
+   64.5
+  ]
+ },
+ "lite-d16-targeted": {
+  "simSeconds": [
+   9.2,
+   7.4,
+   13
+  ],
+  "a54Seconds": [
+   41.4,
+   34.7,
+   59
+  ]
+ },
+ "lite-d15": {
+  "simSeconds": [
+   19.8,
+   7.2,
+   10.8
+  ],
+  "a54Seconds": [
+   86.1,
+   33.9,
+   49.8
+  ]
+ },
+ "lite-d14": {
+  "simSeconds": [
+   13.5,
+   4.7,
+   6
+  ],
+  "a54Seconds": [
+   59.5,
+   23.6,
+   29.6
+  ]
+ },
+ "lite-d17-targeted": {
+  "simSeconds": [
+   20.3,
+   10.6,
+   19.1
+  ],
+  "a54Seconds": [
+   88.2,
+   47.8,
+   84.7
+  ]
+ },
+ "lite-d18-targeted": {
+  "simSeconds": [
+   18.7,
+   16.8,
+   24.5
+  ],
+  "a54Seconds": [
+   81.5,
+   73.2,
+   107.4
+  ]
+ },
+ "lite-d18-mpv1": {
+  "simSeconds": [
+   12.8,
+   11.2,
+   17.2
+  ],
+  "a54Seconds": [
+   56.6,
+   50.3,
+   76.7
+  ]
+ }
+}

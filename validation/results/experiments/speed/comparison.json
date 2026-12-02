@@ -1,0 +1,585 @@
+{
+ "lite-d14": {
+  "description": "two lines, depth 14",
+  "measures": [
+   {
+    "name": "Mean accuracy error vs Lichess",
+    "better": -1,
+    "value": 2.396969696969697,
+    "diff": 0.28106060606060534,
+    "ci": [
+     0.008333333333333748,
+     0.5568181818181825
+    ],
+    "verdict": "worse",
+    "p": 0.02129893505324734,
+    "holmWorse": false
+   },
+   {
+    "name": "Judgment agreement with Lichess (per move)",
+    "better": 1,
+    "value": 0.8725716928769658,
+    "diff": -0.019888991674375522,
+    "ci": [
+     -0.030873130728412912,
+     -0.009501738122827397
+    ],
+    "verdict": "worse",
+    "p": 0.0000999950002499875,
+    "holmWorse": true
+   },
+   {
+    "name": "Same best move as Lichess (moves Lichess judged)",
+    "better": 1,
+    "value": 0.7815265486725663,
+    "diff": -0.016117256637168342,
+    "ci": [
+     -0.03869617224880384,
+     0.00619271445358327
+    ],
+    "verdict": "within noise",
+    "p": 0.07709614519274036,
+    "holmWorse": false
+   },
+   {
+    "name": "Chess.com-style estimate error, all players (refitted, leave-one-player-out)",
+    "better": -1,
+    "value": 3.254098780459738,
+    "diff": 0.2800373793820201,
+    "ci": [
+     0.11451619710313299,
+     0.44512102147248056
+    ],
+    "verdict": "worse",
+    "p": 0.0004999750012499375,
+    "holmWorse": true
+   },
+   {
+    "name": "  600–900",
+    "better": -1,
+    "value": 3.647246935563576,
+    "diff": 0.21814362842103785,
+    "ci": [
+     -0.2365975854820377,
+     0.6474165065626041
+    ],
+    "verdict": "within noise",
+    "p": 0.1630918454077296,
+    "holmWorse": false
+   },
+   {
+    "name": "  900–1200",
+    "better": -1,
+    "value": 3.2195166024684125,
+    "diff": 0.43246603723087373,
+    "ci": [
+     0.0634507786971481,
+     0.7743110138340383
+    ],
+    "verdict": "worse",
+    "p": 0.011699415029248537,
+    "holmWorse": false
+   },
+   {
+    "name": "  1200–1500",
+    "better": -1,
+    "value": 3.579034262494392,
+    "diff": 0.44869283641103985,
+    "ci": [
+     0.01684055256242223,
+     0.8722690498088426
+    ],
+    "verdict": "worse",
+    "p": 0.02119894005299735,
+    "holmWorse": false
+   },
+   {
+    "name": "  1500–1800",
+    "better": -1,
+    "value": 3.295716741852267,
+    "diff": 0.4990603760255681,
+    "ci": [
+     0.09156610736073834,
+     0.9074913143810406
+    ],
+    "verdict": "worse",
+    "p": 0.008749562521873906,
+    "holmWorse": false
+   },
+   {
+    "name": "  1800–2100",
+    "better": -1,
+    "value": 3.1084197052190046,
+    "diff": 0.12264668824001568,
+    "ci": [
+     -0.25405153231913724,
+     0.5121237810809518
+    ],
+    "verdict": "within noise",
+    "p": 0.2588370581470926,
+    "holmWorse": false
+   },
+   {
+    "name": "  2100–2500",
+    "better": -1,
+    "value": 2.66922836827757,
+    "diff": -0.04063243565445829,
+    "ci": [
+     -0.4556064988931947,
+     0.3595433668716552
+    ],
+    "verdict": "within noise",
+    "p": 0.5654717264136793,
+    "holmWorse": false
+   }
+  ],
+  "labels": {
+   "great": {
+    "before": 1562,
+    "gained": 146,
+    "lost": 161
+   },
+   "brilliant": {
+    "before": 78,
+    "gained": 3,
+    "lost": 2
+   },
+   "moves": 32828
+  },
+  "fails": [
+   "Mean accuracy error vs Lichess",
+   "Judgment agreement with Lichess (per move)",
+   "Chess.com-style estimate error, all players (refitted, leave-one-player-out)",
+   "900–1200",
+   "1200–1500",
+   "1500–1800"
+  ],
+  "holmFails": [
+   "Judgment agreement with Lichess (per move)",
+   "Chess.com-style estimate error, all players (refitted, leave-one-player-out)"
+  ],
+  "a54Seconds": [
+   59.5,
+   23.6,
+   29.6
+  ]
+ },
+ "lite-d15": {
+  "description": "two lines, depth 15",
+  "measures": [
+   {
+    "name": "Mean accuracy error vs Lichess",
+    "better": -1,
+    "value": 2.3530303030303017,
+    "diff": 0.23712121212121007,
+    "ci": [
+     0.015151515151516026,
+     0.45378787878787774
+    ],
+    "verdict": "worse",
+    "p": 0.018599070046497676,
+    "holmWorse": false
+   },
+   {
+    "name": "Judgment agreement with Lichess (per move)",
+    "better": 1,
+    "value": 0.8818223866790009,
+    "diff": -0.010638297872340385,
+    "ci": [
+     -0.01859799713876975,
+     -0.0029565612917898942
+    ],
+    "verdict": "worse",
+    "p": 0.0026498675066246686,
+    "holmWorse": false
+   },
+   {
+    "name": "Same best move as Lichess (moves Lichess judged)",
+    "better": 1,
+    "value": 0.7856637168141593,
+    "diff": -0.011980088495575414,
+    "ci": [
+     -0.02949599083619736,
+     0.00602820211515831
+    ],
+    "verdict": "within noise",
+    "p": 0.09484525773711315,
+    "holmWorse": false
+   },
+   {
+    "name": "Chess.com-style estimate error, all players (refitted, leave-one-player-out)",
+    "better": -1,
+    "value": 3.024547294689622,
+    "diff": 0.05048589361190414,
+    "ci": [
+     -0.07736609727406929,
+     0.17511526508591801
+    ],
+    "verdict": "within noise",
+    "p": 0.21728913554322285,
+    "holmWorse": false
+   },
+   {
+    "name": "  600–900",
+    "better": -1,
+    "value": 3.380295713875895,
+    "diff": -0.04880759326664297,
+    "ci": [
+     -0.29514299847729886,
+     0.2291986676450284
+    ],
+    "verdict": "within noise",
+    "p": 0.6489175541222939,
+    "holmWorse": false
+   },
+   {
+    "name": "  900–1200",
+    "better": -1,
+    "value": 2.8425803406377725,
+    "diff": 0.05552977540023374,
+    "ci": [
+     -0.20586923512734634,
+     0.30106399365227876
+    ],
+    "verdict": "within noise",
+    "p": 0.32528373581320935,
+    "holmWorse": false
+   },
+   {
+    "name": "  1200–1500",
+    "better": -1,
+    "value": 3.389331588102859,
+    "diff": 0.258990162019507,
+    "ci": [
+     -0.08742895435404918,
+     0.5592023369915746
+    ],
+    "verdict": "within noise",
+    "p": 0.06679666016699165,
+    "holmWorse": false
+   },
+   {
+    "name": "  1500–1800",
+    "better": -1,
+    "value": 3.0726596014767953,
+    "diff": 0.27600323565009655,
+    "ci": [
+     -0.034835575016110454,
+     0.5981669543635122
+    ],
+    "verdict": "within noise",
+    "p": 0.04134793260336983,
+    "holmWorse": false
+   },
+   {
+    "name": "  1800–2100",
+    "better": -1,
+    "value": 2.7957824357658234,
+    "diff": -0.18999058121316548,
+    "ci": [
+     -0.4925605820527381,
+     0.08099996192504477
+    ],
+    "verdict": "within noise",
+    "p": 0.9111544422778861,
+    "holmWorse": false
+   },
+   {
+    "name": "  2100–2500",
+    "better": -1,
+    "value": 2.6198585128964167,
+    "diff": -0.09000229103561175,
+    "ci": [
+     -0.4464212686953677,
+     0.2587859985600396
+    ],
+    "verdict": "within noise",
+    "p": 0.6992150392480376,
+    "holmWorse": false
+   }
+  ],
+  "labels": {
+   "great": {
+    "before": 1562,
+    "gained": 95,
+    "lost": 104
+   },
+   "brilliant": {
+    "before": 78,
+    "gained": 4,
+    "lost": 3
+   },
+   "moves": 32828
+  },
+  "fails": [
+   "Mean accuracy error vs Lichess",
+   "Judgment agreement with Lichess (per move)"
+  ],
+  "holmFails": [],
+  "a54Seconds": [
+   86.1,
+   33.9,
+   49.8
+  ]
+ },
+ "lite-d16": {
+  "description": "two lines, depth 16",
+  "measures": [
+   {
+    "name": "Mean accuracy error vs Lichess",
+    "better": -1,
+    "value": 2.1159090909090916,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "Judgment agreement with Lichess (per move)",
+    "better": 1,
+    "value": 0.8924606845513413,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "Same best move as Lichess (moves Lichess judged)",
+    "better": 1,
+    "value": 0.7976438053097347,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "Chess.com-style estimate error, all players (refitted, leave-one-player-out)",
+    "better": -1,
+    "value": 2.974061401077718,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  600–900",
+    "better": -1,
+    "value": 3.429103307142538,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  900–1200",
+    "better": -1,
+    "value": 2.787050565237539,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  1200–1500",
+    "better": -1,
+    "value": 3.130341426083352,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  1500–1800",
+    "better": -1,
+    "value": 2.7966563658266987,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  1800–2100",
+    "better": -1,
+    "value": 2.985773016978989,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   },
+   {
+    "name": "  2100–2500",
+    "better": -1,
+    "value": 2.7098608039320284,
+    "diff": null,
+    "ci": null,
+    "verdict": "",
+    "p": null
+   }
+  ],
+  "labels": null,
+  "fails": [],
+  "holmFails": [],
+  "a54Seconds": [
+   87.4,
+   47.4,
+   64.5
+  ]
+ },
+ "lite-d16-targeted": {
+  "description": "one line + targeted, depth 16",
+  "measures": [
+   {
+    "name": "Mean accuracy error vs Lichess",
+    "better": -1,
+    "value": 2.2060606060606065,
+    "diff": 0.09015151515151487,
+    "ci": [
+     -0.2181818181818187,
+     0.4151515151515155
+    ],
+    "verdict": "within noise",
+    "p": 0.2901354932253387,
+    "holmWorse": false
+   },
+   {
+    "name": "Judgment agreement with Lichess (per move)",
+    "better": 1,
+    "value": 0.8943108233117484,
+    "diff": 0.0018501387604070718,
+    "ci": [
+     -0.005307599517490935,
+     0.00933706816059754
+    ],
+    "verdict": "within noise",
+    "p": 0.6989650517474126,
+    "holmWorse": false
+   },
+   {
+    "name": "Same best move as Lichess (moves Lichess judged)",
+    "better": 1,
+    "value": 0.7820575221238938,
+    "diff": -0.015586283185840877,
+    "ci": [
+     -0.04257075471698113,
+     0.01041909196740387
+    ],
+    "verdict": "within noise",
+    "p": 0.12414379281035948,
+    "holmWorse": false
+   },
+   {
+    "name": "Chess.com-style estimate error, all players (refitted, leave-one-player-out)",
+    "better": -1,
+    "value": 3.0331430081855517,
+    "diff": 0.05908160710783372,
+    "ci": [
+     -0.13348053100597124,
+     0.24975402749515352
+    ],
+    "verdict": "within noise",
+    "p": 0.26913654317284136,
+    "holmWorse": false
+   },
+   {
+    "name": "  600–900",
+    "better": -1,
+    "value": 3.179639986117499,
+    "diff": -0.249463321025039,
+    "ci": [
+     -0.6409112961051622,
+     0.1656810252564238
+    ],
+    "verdict": "within noise",
+    "p": 0.8870556472176391,
+    "holmWorse": false
+   },
+   {
+    "name": "  900–1200",
+    "better": -1,
+    "value": 2.909628132656652,
+    "diff": 0.12257756741911319,
+    "ci": [
+     -0.23010691104735992,
+     0.4205191185274604
+    ],
+    "verdict": "within noise",
+    "p": 0.22273886305684715,
+    "holmWorse": false
+   },
+   {
+    "name": "  1200–1500",
+    "better": -1,
+    "value": 3.658022142289799,
+    "diff": 0.5276807162064467,
+    "ci": [
+     0.12367404832831363,
+     0.9191070824986949
+    ],
+    "verdict": "worse",
+    "p": 0.006049697515124244,
+    "holmWorse": false
+   },
+   {
+    "name": "  1500–1800",
+    "better": -1,
+    "value": 2.813246078829707,
+    "diff": 0.016589713003008377,
+    "ci": [
+     -0.49192580945651,
+     0.5737396502179801
+    ],
+    "verdict": "within noise",
+    "p": 0.47147642617869107,
+    "holmWorse": false
+   },
+   {
+    "name": "  1800–2100",
+    "better": -1,
+    "value": 2.9794977494514114,
+    "diff": -0.006275267527577455,
+    "ci": [
+     -0.3857034043137322,
+     0.37609145649301734
+    ],
+    "verdict": "within noise",
+    "p": 0.5043247837608119,
+    "holmWorse": false
+   },
+   {
+    "name": "  2100–2500",
+    "better": -1,
+    "value": 2.6347404421140506,
+    "diff": -0.07512036181797788,
+    "ci": [
+     -0.5939064894272832,
+     0.44212793483617885
+    ],
+    "verdict": "within noise",
+    "p": 0.6142692865356733,
+    "holmWorse": false
+   }
+  ],
+  "labels": {
+   "great": {
+    "before": 1562,
+    "gained": 140,
+    "lost": 128
+   },
+   "brilliant": {
+    "before": 78,
+    "gained": 6,
+    "lost": 5
+   },
+   "moves": 32828
+  },
+  "fails": [
+   "1200–1500"
+  ],
+  "holmFails": [],
+  "a54Seconds": [
+   41.4,
+   34.7,
+   59
+  ]
+ }
+}

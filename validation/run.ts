@@ -3,6 +3,7 @@
  *
  *   npm run validate -- [--engine lite|full] [--depth 16] [--second-line targeted|multipv|none]
  *                       [--pool 6] [--only lichess|chesscom] [--chesscom-sample]
+ *                       [--lichess-file validation/cache/lichess-games.json] [--tag name] [--out-dir validation/results]
  *                       [--chesscom-user name] [--chesscom-games 25] [--lichess-games 18]
  *
  * Layer 1 (formula check): Lichess's own per-move evals → Cherry's win%,
@@ -50,7 +51,11 @@ const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
 /** How the second-best move is found: multipv (two lines everywhere, Cherry's default), targeted (experiment) or none. */
 const SECOND_LINE = (args.get('second-line') ?? (args.get('multipv') === '1' ? 'none' : 'multipv')) as SecondLine
 const MULTIPV = SECOND_LINE === 'multipv' ? 2 : 1
-const TAG = `${ENGINE}-${NODES ? `n${NODES}` : `d${DEPTH}`}${{ multipv: '', targeted: '-targeted', none: '-mpv1' }[SECOND_LINE]}`
+const LICHESS_FILE = args.get('lichess-file') ?? 'validation/cache/lichess-games.json'
+/** Extra name for the result files (e.g. "large" for the larger Lichess set). */
+const EXTRA_TAG = args.get('tag')
+const OUT_DIR = args.get('out-dir') ?? 'validation/results'
+const TAG = `${ENGINE}-${NODES ? `n${NODES}` : `d${DEPTH}`}${{ multipv: '', targeted: '-targeted', none: '-mpv1' }[SECOND_LINE]}${EXTRA_TAG ? `-${EXTRA_TAG}` : ''}`
 
 type JudgmentCounts = Record<Judgment, number>
 const zero = (): JudgmentCounts => ({ inaccuracy: 0, mistake: 0, blunder: 0 })
@@ -90,7 +95,7 @@ function evalDiffs(ours: Score[], theirs: Score[]) {
 }
 
 async function validateLichess(book: Awaited<ReturnType<typeof loadOpeningBook>>) {
-  const file = 'validation/cache/lichess-games.json'
+  const file = LICHESS_FILE
   if (!existsSync(file)) throw new Error('Run `npx tsx validation/discoverLichess.ts` first.')
   const games = (JSON.parse(readFileSync(file, 'utf8')) as LichessGame[]).slice(0, LI_GAMES)
   const engines = createNodeEnginePool(POOL, ENGINE === 'full' ? 'single' : 'lite-single')
@@ -230,6 +235,8 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
         cherry: { w: round1(review.accuracy.white), b: round1(review.accuracy.black) },
         counts: review.counts,
         judgmentCounts: review.judgmentCounts,
+        /** Classification of every move, for comparing engine settings move by move. */
+        perMove: review.moves.map((m) => m.classification),
         moveStats: (['w', 'b'] as Color[]).reduce(
           (acc, side) => {
             const ms = review.moves.filter((m) => m.move.color === side)
@@ -258,18 +265,18 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
 }
 
 async function main() {
-  mkdirSync('validation/results', { recursive: true })
+  mkdirSync(OUT_DIR, { recursive: true })
   const book = await loadOpeningBook()
   const meta = { engine: ENGINE, depth: DEPTH, nodes: NODES ?? null, pool: POOL, multiPv: MULTIPV, secondLine: SECOND_LINE, date: new Date().toISOString().slice(0, 10) }
   console.log(`Validating with Stockfish 19 ${ENGINE}, ${NODES ? `${NODES} nodes` : `depth ${DEPTH}`}, second line ${SECOND_LINE}, ${POOL} engines in parallel`)
   if (ONLY !== 'chesscom') {
     const lichess = await validateLichess(book)
-    writeFileSync(`validation/results/lichess-${TAG}.json`, JSON.stringify({ meta, games: lichess }, null, 1))
+    writeFileSync(`${OUT_DIR}/lichess-${TAG}.json`, JSON.stringify({ meta, games: lichess }, null, 1))
   }
   if (ONLY !== 'lichess') {
     const chesscom = await validateChessCom(book)
     const name = CC_SAMPLE ? `chesscom-sample-${TAG}` : `chesscom-${TAG}`
-    writeFileSync(`validation/results/${name}.json`, JSON.stringify({ meta, games: chesscom }, null, 1))
+    writeFileSync(`${OUT_DIR}/${name}.json`, JSON.stringify({ meta, games: chesscom }, null, 1))
   }
 }
 

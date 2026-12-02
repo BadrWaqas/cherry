@@ -43,7 +43,7 @@ const dir = 'validation/results'
 const load = <T>(f: string) => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { meta: Meta; games: T[] }
 const files = existsSync(dir) ? readdirSync(dir) : []
 const lichessRuns = files.filter((f) => f.startsWith('lichess-')).map((f) => load<LichessResult>(f))
-const ccRuns = files.filter((f) => f.startsWith('chesscom-')).map((f) => load<ChessComResult>(f))
+const ccRuns = files.filter((f) => f.startsWith('chesscom-') && !f.startsWith('chesscom-fit') && !f.startsWith('chesscom-sample')).map((f) => load<ChessComResult>(f))
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN)
 const f1 = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(1))
@@ -186,7 +186,8 @@ interface FitResult {
   rows: number
   games: number
   groups?: number
-  rules: { minMoves: number; maxBandMae: number; minBandN: number }
+  rules: { minMoves: number; maxBandMae: number; minBandN: number; tieMargin?: number }
+  coefficients: number[]
   models: (FitStats & { id: string; formula: string; leaveOneGameOutMae?: number })[]
   chosen: string
   bands: { band: [number, number]; enabled: boolean; estimate: FitStats; lichessMethod: FitStats }[]
@@ -213,19 +214,28 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     '"mean" is the plain average of Cherry’s per-move accuracies for the player, and "rating" is the player’s Chess.com rating. "Error" is the mean absolute difference from Chess.com’s own accuracy.',
     '',
   )
+  if (fit.chosen === 'mean' && fit.coefficients.length === 2) {
+    const [a, b] = fit.coefficients
+    const slope = b / 10
+    const intercept = a - 80 * slope
+    out.push(
+      `All models do equally well (within ${fit.rules.tieMargin ?? 0.05} points), so the simplest is used: rating adds nothing once the average move accuracy is known. The fitted formula is **estimate ≈ ${slope.toFixed(3)} × average move accuracy − ${Math.abs(intercept).toFixed(1)}**, kept between 0 and 100. The earlier fit on one ~1300-rated player's 25 games gave almost the same line (2.18 × average − 118.3), which suggests it holds across levels.`,
+      '',
+    )
+  }
   out.push(
     `A rating band is **enabled** only if its cross-validated error is at most ${fit.rules.maxBandMae} points with at least ${fit.rules.minBandN} player results. For comparison, the second-last column shows how far Cherry’s main (Lichess-method) accuracy is from Chess.com’s in the same band.`,
     '',
   )
-  out.push('| Chess.com rating | Players | Estimate error | Bias | Within 5 | Lichess-method error | Shown in app |', '|---|---|---|---|---|---|---|')
+  out.push('| Chess.com rating | Player results | Estimate error | Bias | Within 5 | Lichess-method error | Shown in app |', '|---|---|---|---|---|---|---|')
   for (const b of fit.bands)
     out.push(
-      `| ${b.band[0]}–${b.band[1]} | ${b.estimate.n} | ${num(b.estimate.mae)} | ${Number.isNaN(b.estimate.bias) ? '–' : sgn(b.estimate.bias)} | ${pct(b.estimate.within5)} | ${num(b.lichessMethod.mae)} | ${b.enabled ? '**yes**' : 'no'} |`,
+      `| ${b.band[0]}–${b.band[1]} | ${b.estimate.n} | ${num(b.estimate.mae)} | ${Number.isNaN(b.estimate.bias) ? '–' : sgn(Math.abs(b.estimate.bias) < 0.05 ? 0 : b.estimate.bias)} | ${pct(b.estimate.within5)} | ${num(b.lichessMethod.mae)} | ${b.enabled ? '**yes**' : 'no'} |`,
     )
   out.push('')
   out.push(
     enabled.length
-      ? `The estimate is shown for Chess.com ratings ${enabled.join(', ')}. It is hidden for other ratings, for ratings that aren't Chess.com ratings (Lichess's rating scale differs), for players with fewer than ${fit.rules.minMoves} moves, and when the game was analysed with settings other than the calibrated ones. The coefficients live in \`src/config/chessComEstimate.json\`; re-running the three scripts regenerates them.`
+      ? `The estimate is shown for Chess.com ratings ${enabled.length === fit.bands.length ? `${fit.bands[0].band[0]}–${fit.bands[fit.bands.length - 1].band[1]} (all ${fit.bands.length} bands)` : enabled.join(', ')}. It is hidden for other ratings, for ratings that aren't Chess.com ratings (Lichess's rating scale differs), for players with fewer than ${fit.rules.minMoves} moves, and when the game was analysed with settings other than the calibrated ones. The coefficients live in \`src/config/chessComEstimate.json\`. To refit: \`npx tsx validation/sampleChessCom.ts\`, then \`npm run validate -- --only chesscom --chesscom-sample\`, then \`npx tsx validation/fitChessCom.ts\`.`
       : 'No rating band met the bar, so the app shows no estimate.',
     '',
   )

@@ -81,12 +81,14 @@ export function Summary({ review, onJump, siteAccuracy, siteName, estimates }: P
   )
 }
 
+const ranges = estimateConfig.validRatingRanges as number[][]
+const ratingSpan = ranges.length ? `${Math.min(...ranges.map((r) => r[0]))}–${Math.max(...ranges.map((r) => r[1]))}` : ''
 const ESTIMATE_TOOLTIP =
-  `Approximate. Chess.com's own accuracy formula is private; this estimate is fitted on ` +
-  `${estimateConfig.fittedOn.games} reviewed Chess.com games from the average quality of each move ` +
-  `and the player's Chess.com rating. Typical error is about ±${estimateConfig.crossValidatedMae ?? '?'} points, ` +
-  `and it is only shown for ratings and engine settings where it was tested. ` +
-  `The large number is Cherry's accuracy (Lichess method).`
+  `Approximate. Chess.com's own accuracy formula is private, so this is estimated from the average ` +
+  `quality of each move, fitted on ${estimateConfig.fittedOn.games} reviewed Chess.com games ` +
+  `(players rated ${ratingSpan}). Typical error is about ±${Math.round(estimateConfig.crossValidatedMae ?? 0)} points. ` +
+  `Shown only for Chess.com ratings and engine settings where it was tested. ` +
+  `The large number is Cherry's own accuracy (Lichess method).`
 
 /** Small "Chess.com-style estimate" under the main accuracy, with an explanatory tooltip. */
 function Estimate({ result }: { result: EstimateResult }) {

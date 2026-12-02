@@ -1,0 +1,223 @@
+{
+ "input": "validation/results/chesscom-sample-lite-d16.json",
+ "rows": 708,
+ "games": 355,
+ "rules": {
+  "minMoves": 10,
+  "maxBandMae": 5,
+  "minBandN": 30,
+  "tieMargin": 0.05
+ },
+ "groups": 123,
+ "validation": "leave-one-player-out (all games of a sampled player held out together); leave-one-game-out shown for comparison",
+ "models": [
+  {
+   "id": "mean+mean²",
+   "formula": "a + b·mean + c·mean²",
+   "n": 708,
+   "mae": 2.97,
+   "bias": 0,
+   "within5": 0.819,
+   "leaveOneGameOutMae": 2.97
+  },
+  {
+   "id": "mean+mean²+rating",
+   "formula": "a + b·mean + c·mean² + d·rating",
+   "n": 708,
+   "mae": 2.97,
+   "bias": 0,
+   "within5": 0.816,
+   "leaveOneGameOutMae": 2.97
+  },
+  {
+   "id": "mean+mean²+rating+mean·rating",
+   "formula": "a + b·mean + c·mean² + d·rating + e·mean·rating",
+   "n": 708,
+   "mae": 2.97,
+   "bias": 0,
+   "within5": 0.814,
+   "leaveOneGameOutMae": 2.98
+  },
+  {
+   "id": "mean+rating",
+   "formula": "a + b·mean + c·rating",
+   "n": 708,
+   "mae": 2.97,
+   "bias": 0,
+   "within5": 0.823,
+   "leaveOneGameOutMae": 2.98
+  },
+  {
+   "id": "mean",
+   "formula": "a + b·mean",
+   "n": 708,
+   "mae": 2.97,
+   "bias": 0,
+   "within5": 0.815,
+   "leaveOneGameOutMae": 2.97
+  }
+ ],
+ "chosen": "mean",
+ "bands": [
+  {
+   "band": [
+    600,
+    900
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 114,
+    "mae": 3.43,
+    "bias": 0.71,
+    "within5": 0.781
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 114,
+    "mae": 3.43,
+    "bias": 0.7,
+    "within5": 0.781
+   },
+   "lichessMethod": {
+    "n": 114,
+    "mae": 9.5,
+    "bias": -0.33,
+    "within5": 0.386
+   }
+  },
+  {
+   "band": [
+    900,
+    1200
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 112,
+    "mae": 2.79,
+    "bias": -0.01,
+    "within5": 0.83
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 112,
+    "mae": 2.79,
+    "bias": -0.01,
+    "within5": 0.839
+   },
+   "lichessMethod": {
+    "n": 112,
+    "mae": 6.63,
+    "bias": 4,
+    "within5": 0.527
+   }
+  },
+  {
+   "band": [
+    1200,
+    1500
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 124,
+    "mae": 3.13,
+    "bias": -0.48,
+    "within5": 0.774
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 124,
+    "mae": 3.13,
+    "bias": -0.48,
+    "within5": 0.774
+   },
+   "lichessMethod": {
+    "n": 124,
+    "mae": 7.19,
+    "bias": 2.04,
+    "within5": 0.444
+   }
+  },
+  {
+   "band": [
+    1500,
+    1800
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 116,
+    "mae": 2.8,
+    "bias": 0.16,
+    "within5": 0.862
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 116,
+    "mae": 2.8,
+    "bias": 0.16,
+    "within5": 0.862
+   },
+   "lichessMethod": {
+    "n": 116,
+    "mae": 6.19,
+    "bias": 2.51,
+    "within5": 0.474
+   }
+  },
+  {
+   "band": [
+    1800,
+    2100
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 119,
+    "mae": 2.99,
+    "bias": 0.23,
+    "within5": 0.815
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 119,
+    "mae": 2.99,
+    "bias": 0.23,
+    "within5": 0.815
+   },
+   "lichessMethod": {
+    "n": 119,
+    "mae": 6.63,
+    "bias": 2.1,
+    "within5": 0.479
+   }
+  },
+  {
+   "band": [
+    2100,
+    2500
+   ],
+   "enabled": true,
+   "estimate": {
+    "n": 121,
+    "mae": 2.71,
+    "bias": -0.58,
+    "within5": 0.826
+   },
+   "estimateLeaveOneGameOut": {
+    "n": 121,
+    "mae": 2.71,
+    "bias": -0.58,
+    "within5": 0.826
+   },
+   "lichessMethod": {
+    "n": 121,
+    "mae": 5.42,
+    "bias": 1.74,
+    "within5": 0.562
+   }
+  }
+ ],
+ "outsideBands": {
+  "n": 2,
+  "mae": 3.4,
+  "bias": 3.4,
+  "within5": 1
+ },
+ "coefficients": [
+  57.79389,
+  21.95557
+ ]
+}

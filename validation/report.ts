@@ -181,6 +181,9 @@ interface FitStats {
   mae: number
   bias: number
   within5: number
+  p80?: number
+  p90?: number
+  max?: number
 }
 interface FitResult {
   rows: number
@@ -206,14 +209,22 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     `Every candidate model was tested with **leave-one-player-out cross-validation**: all games of one sampled player are predicted by a fit that never saw that player. This is stricter than leaving out single games, which is shown for comparison. Players with fewer than ${fit.rules.minMoves} moves are left out, and the app shows no estimate for them either.`,
     '',
   )
-  out.push('| Model | Error (leave-player-out) | Error (leave-game-out) | Within 5 points |', '|---|---|---|---|')
+  out.push('| Model | Error (leave-player-out) | Error (leave-game-out) | Within 5 points | 80% within | 90% within | Worst |', '|---|---|---|---|---|---|---|')
   for (const m of fit.models)
-    out.push(`| \`${m.formula}\`${m.id === fit.chosen ? ' **(chosen)**' : ''} | ${num(m.mae, 2)} | ${num(m.leaveOneGameOutMae, 2)} | ${pct(m.within5)} |`)
+    out.push(
+      `| \`${m.formula}\`${m.id === fit.chosen ? ' **(chosen)**' : ''} | ${num(m.mae, 2)} | ${num(m.leaveOneGameOutMae, 2)} | ${pct(m.within5)} | ${num(m.p80)} | ${num(m.p90)} | ${num(m.max)} |`,
+    )
   out.push(
     '',
-    '"mean" is the plain average of Cherry’s per-move accuracies for the player, and "rating" is the player’s Chess.com rating. "Error" is the mean absolute difference from Chess.com’s own accuracy.',
+    '"mean" is the plain average of Cherry’s per-move accuracies for the player, and "rating" is the player’s Chess.com rating. "Error" is the mean absolute difference from Chess.com’s own accuracy. "80% within" and "90% within" are the gaps that 80% and 90% of player results stay inside (leave-player-out), and "Worst" is the largest single gap.',
     '',
   )
+  const chosen = fit.models.find((m) => m.id === fit.chosen)
+  if (chosen?.p80 != null && chosen.p90 != null)
+    out.push(
+      `**Average error is not the whole story.** The average gap of ${num(chosen.mae)} points hides a spread: 80% of player results are within ${num(chosen.p80)} points of Chess.com, 90% within ${num(chosen.p90)}, and the worst is ${num(chosen.max)}. The app's tooltip therefore says the estimate is usually within ${Math.ceil(chosen.p80)} points (8 in 10) and within ${Math.ceil(chosen.p90)} for 9 in 10, but sometimes more, rather than quoting the average.`,
+      '',
+    )
   if (fit.chosen === 'mean' && fit.coefficients.length === 2) {
     const [a, b] = fit.coefficients
     const slope = b / 10
@@ -227,10 +238,13 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     `A rating band is **enabled** only if its cross-validated error is at most ${fit.rules.maxBandMae} points with at least ${fit.rules.minBandN} player results. For comparison, the second-last column shows how far Cherry’s main (Lichess-method) accuracy is from Chess.com’s in the same band.`,
     '',
   )
-  out.push('| Chess.com rating | Player results | Estimate error | Bias | Within 5 | Lichess-method error | Shown in app |', '|---|---|---|---|---|---|---|')
+  out.push(
+    '| Chess.com rating | Player results | Estimate error | Bias | Within 5 | 80% within | 90% within | Lichess-method error | Shown in app |',
+    '|---|---|---|---|---|---|---|---|---|',
+  )
   for (const b of fit.bands)
     out.push(
-      `| ${b.band[0]}–${b.band[1]} | ${b.estimate.n} | ${num(b.estimate.mae)} | ${Number.isNaN(b.estimate.bias) ? '–' : sgn(Math.abs(b.estimate.bias) < 0.05 ? 0 : b.estimate.bias)} | ${pct(b.estimate.within5)} | ${num(b.lichessMethod.mae)} | ${b.enabled ? '**yes**' : 'no'} |`,
+      `| ${b.band[0]}–${b.band[1]} | ${b.estimate.n} | ${num(b.estimate.mae)} | ${Number.isNaN(b.estimate.bias) ? '–' : sgn(Math.abs(b.estimate.bias) < 0.05 ? 0 : b.estimate.bias)} | ${pct(b.estimate.within5)} | ${num(b.estimate.p80)} | ${num(b.estimate.p90)} | ${num(b.lichessMethod.mae)} | ${b.enabled ? '**yes**' : 'no'} |`,
     )
   out.push('')
   out.push(

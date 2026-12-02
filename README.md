@@ -100,7 +100,7 @@ Next to its main accuracy, Cherry shows a small **Chess.com-style estimate** for
 estimate ≈ 2.196 × (average move accuracy) − 117.9      (kept between 0 and 100)
 ```
 
-Tested on players the fit never saw, it is about **3 points** from Chess.com's own number in every rating band. Lichess's method is 5–10 points away, mainly because its harmonic mean punishes a single blunder much harder. The estimate is only shown where it was tested: Chess.com ratings 600–2500, at least 10 moves, and the default engine settings. The coefficients and valid ranges live in [`src/config/chessComEstimate.json`](src/config/chessComEstimate.json), and the fitting scripts are in `validation/` (see the report).
+Tested on players the fit never saw, it is about **3 points** from Chess.com's own number on average, in every rating band. Single games vary more: 80% are within 5 points, 90% within 7, and the worst miss in the sample was 14, so the app's tooltip says "usually within 5 points … but sometimes more" rather than quoting the average. Lichess's method is 5–10 points away, mainly because its harmonic mean punishes a single blunder much harder. The estimate is only shown where it was tested: Chess.com ratings 600–2500, at least 10 moves, and the default engine settings. The coefficients and valid ranges live in [`src/config/chessComEstimate.json`](src/config/chessComEstimate.json), and the fitting scripts are in `validation/` (see the report).
 
 ### Move classification
 
@@ -139,7 +139,7 @@ Correctness matters more than looks here, so Cherry is checked against real game
 | Cherry's engine vs Lichess's analysis (Lite, depth 16) | Accuracy differs by **2.1** points on average, with no bias (−0.1). Inaccuracies/mistakes/blunders total 95/42/84 against Lichess's 100/37/85 |
 | Same, with Lichess's own engine settings (Full, 1M nodes) | Titled games within **0.7** points; inaccuracy and blunder totals identical to Lichess (100 and 85). Club games read about 2.6 low because Stockfish 19 scales big advantages differently from Lichess's older engine |
 | Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.71 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
-| Chess.com-style estimate (355 reviewed games, ratings 600–2500) | Within about **3 points** of Chess.com in every rating band, tested on players the fit never saw |
+| Chess.com-style estimate (355 reviewed games, ratings 600–2500) | About **3 points** from Chess.com on average in every rating band, tested on players the fit never saw; 80% of results within 5 points, 90% within 7 |
 | Determinism | Re-running the same games gives identical numbers, whatever the number of parallel engines |
 
 Reproduce it with:

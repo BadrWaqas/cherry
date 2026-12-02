@@ -127,13 +127,24 @@ function crossValidate(model: Model, by: 'game' | 'group'): number[] {
 }
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+/** Nearest-rank percentile: the smallest value that at least `p` of the values are at or below. */
+const percentile = (xs: number[], p: number) => {
+  if (!xs.length) return NaN
+  const sorted = [...xs].sort((a, b) => a - b)
+  return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)]
+}
 const stats = (pred: number[], idx: number[]) => {
   const err = idx.map((i) => pred[i] - rows[i].cc)
+  const abs = err.map(Math.abs)
   return {
     n: idx.length,
-    mae: idx.length ? mean(err.map(Math.abs)) : NaN,
+    mae: idx.length ? mean(abs) : NaN,
     bias: idx.length ? mean(err) : NaN,
     within5: idx.length ? err.filter((e) => Math.abs(e) <= 5).length / idx.length : NaN,
+    /** 80% / 90% of player results are within this many points of Chess.com. */
+    p80: percentile(abs, 0.8),
+    p90: percentile(abs, 0.9),
+    max: idx.length ? Math.max(...abs) : NaN,
   }
 }
 const all = rows.map((_, i) => i)
@@ -186,6 +197,8 @@ const config = {
   validRatingRanges: enabledRanges,
   calibratedWith: { engine: (run.meta.engine as string) ?? 'lite', depth: (run.meta.depth as number) ?? 16, multiPv: (run.meta.multiPv as number) ?? 2 },
   crossValidatedMae: round(best.overall.mae, 2),
+  /** Leave-one-player-out absolute error that 80% / 90% of player results fall within. */
+  crossValidatedErrorRange: { p80: round(best.overall.p80, 1), p90: round(best.overall.p90, 1) },
   fittedOn: { games: new Set(rows.map((r) => r.game)).size, players: rows.length, date: new Date().toISOString().slice(0, 10) },
 }
 mkdirSync('src/config', { recursive: true })
@@ -224,7 +237,7 @@ if (!DRY_RUN) writeFileSync(
 )
 
 function roundStats(s: ReturnType<typeof stats>) {
-  return { n: s.n, mae: round(s.mae, 2), bias: round(s.bias, 2), within5: round(s.within5, 3) }
+  return { n: s.n, mae: round(s.mae, 2), bias: round(s.bias, 2), within5: round(s.within5, 3), p80: round(s.p80, 1), p90: round(s.p90, 1), max: round(s.max, 1) }
 }
 
 console.log(`${rows.length} player results from ${config.fittedOn.games} games`)
@@ -232,8 +245,8 @@ for (const c of comparison)
   console.log(
     `  ${c.model.id.padEnd(32)} leave-player-out MAE ${c.overall.mae.toFixed(2)} (leave-game-out ${c.overallByGame.mae.toFixed(2)})  within 5: ${(c.overall.within5 * 100).toFixed(0)}%`,
   )
-console.log(`chosen: ${best.model.id}`)
+console.log(`chosen: ${best.model.id}  (80% within ${best.overall.p80.toFixed(1)}, 90% within ${best.overall.p90.toFixed(1)}, worst ${best.overall.max.toFixed(1)})`)
 for (const b of bands)
   console.log(
-    `  ${b.band.join('-').padEnd(10)} n=${String(b.estimate.n).padStart(3)}  estimate MAE ${b.estimate.mae.toFixed(2)} (bias ${b.estimate.bias.toFixed(1)})  lichess-method MAE ${b.lichessMethod.mae.toFixed(2)}  ${b.enabled ? 'ENABLED' : 'off'}`,
+    `  ${b.band.join('-').padEnd(10)} n=${String(b.estimate.n).padStart(3)}  estimate MAE ${b.estimate.mae.toFixed(2)} (bias ${b.estimate.bias.toFixed(1)})  80%/90% within ${b.estimate.p80.toFixed(1)}/${b.estimate.p90.toFixed(1)}  lichess-method MAE ${b.lichessMethod.mae.toFixed(2)}  ${b.enabled ? 'ENABLED' : 'off'}`,
   )

@@ -18,6 +18,9 @@
    "mae": 2.97,
    "bias": 0,
    "within5": 0.819,
+   "p80": 4.7,
+   "p90": 6.5,
+   "max": 14.2,
    "leaveOneGameOutMae": 2.97
   },
   {
@@ -27,6 +30,9 @@
    "mae": 2.97,
    "bias": 0,
    "within5": 0.816,
+   "p80": 4.8,
+   "p90": 6.4,
+   "max": 14.2,
    "leaveOneGameOutMae": 2.97
   },
   {
@@ -36,6 +42,9 @@
    "mae": 2.97,
    "bias": 0,
    "within5": 0.814,
+   "p80": 4.8,
+   "p90": 6.4,
+   "max": 14.1,
    "leaveOneGameOutMae": 2.98
   },
   {
@@ -45,6 +54,9 @@
    "mae": 2.97,
    "bias": 0,
    "within5": 0.823,
+   "p80": 4.8,
+   "p90": 6.4,
+   "max": 13.9,
    "leaveOneGameOutMae": 2.98
   },
   {
@@ -54,6 +66,9 @@
    "mae": 2.97,
    "bias": 0,
    "within5": 0.815,
+   "p80": 4.7,
+   "p90": 6.4,
+   "max": 13.9,
    "leaveOneGameOutMae": 2.97
   }
  ],
@@ -69,19 +84,28 @@
     "n": 114,
     "mae": 3.43,
     "bias": 0.71,
-    "within5": 0.781
+    "within5": 0.781,
+    "p80": 5.1,
+    "p90": 6.6,
+    "max": 11.7
    },
    "estimateLeaveOneGameOut": {
     "n": 114,
     "mae": 3.43,
     "bias": 0.7,
-    "within5": 0.781
+    "within5": 0.781,
+    "p80": 5.1,
+    "p90": 6.5,
+    "max": 11.7
    },
    "lichessMethod": {
     "n": 114,
     "mae": 9.5,
     "bias": -0.33,
-    "within5": 0.386
+    "within5": 0.386,
+    "p80": 15.6,
+    "p90": 21.6,
+    "max": 47.4
    }
   },
   {
@@ -94,19 +118,28 @@
     "n": 112,
     "mae": 2.79,
     "bias": -0.01,
-    "within5": 0.83
+    "within5": 0.83,
+    "p80": 4.4,
+    "p90": 6.2,
+    "max": 10.1
    },
    "estimateLeaveOneGameOut": {
     "n": 112,
     "mae": 2.79,
     "bias": -0.01,
-    "within5": 0.839
+    "within5": 0.839,
+    "p80": 4.5,
+    "p90": 6.2,
+    "max": 10.2
    },
    "lichessMethod": {
     "n": 112,
     "mae": 6.63,
     "bias": 4,
-    "within5": 0.527
+    "within5": 0.527,
+    "p80": 11.3,
+    "p90": 12.9,
+    "max": 23
    }
   },
   {
@@ -119,19 +152,28 @@
     "n": 124,
     "mae": 3.13,
     "bias": -0.48,
-    "within5": 0.774
+    "within5": 0.774,
+    "p80": 5.4,
+    "p90": 7.4,
+    "max": 13.9
    },
    "estimateLeaveOneGameOut": {
     "n": 124,
     "mae": 3.13,
     "bias": -0.48,
-    "within5": 0.774
+    "within5": 0.774,
+    "p80": 5.4,
+    "p90": 7.4,
+    "max": 13.9
    },
    "lichessMethod": {
     "n": 124,
     "mae": 7.19,
     "bias": 2.04,
-    "within5": 0.444
+    "within5": 0.444,
+    "p80": 11.2,
+    "p90": 15.2,
+    "max": 27.9
    }
   },
   {
@@ -144,19 +186,28 @@
     "n": 116,
     "mae": 2.8,
     "bias": 0.16,
-    "within5": 0.862
+    "within5": 0.862,
+    "p80": 4.4,
+    "p90": 6,
+    "max": 8.8
    },
    "estimateLeaveOneGameOut": {
     "n": 116,
     "mae": 2.8,
     "bias": 0.16,
-    "within5": 0.862
+    "within5": 0.862,
+    "p80": 4.5,
+    "p90": 6.1,
+    "max": 8.8
    },
    "lichessMethod": {
     "n": 116,
     "mae": 6.19,
     "bias": 2.51,
-    "within5": 0.474
+    "within5": 0.474,
+    "p80": 9.6,
+    "p90": 13.8,
+    "max": 24.2
    }
   },
   {
@@ -169,19 +220,28 @@
     "n": 119,
     "mae": 2.99,
     "bias": 0.23,
-    "within5": 0.815
+    "within5": 0.815,
+    "p80": 4.7,
+    "p90": 6.2,
+    "max": 13.7
    },
    "estimateLeaveOneGameOut": {
     "n": 119,
     "mae": 2.99,
     "bias": 0.23,
-    "within5": 0.815
+    "within5": 0.815,
+    "p80": 4.7,
+    "p90": 6.2,
+    "max": 13.7
    },
    "lichessMethod": {
     "n": 119,
     "mae": 6.63,
     "bias": 2.1,
-    "within5": 0.479
+    "within5": 0.479,
+    "p80": 11,
+    "p90": 13.7,
+    "max": 32.2
    }
   },
   {
@@ -194,19 +254,28 @@
     "n": 121,
     "mae": 2.71,
     "bias": -0.58,
-    "within5": 0.826
+    "within5": 0.826,
+    "p80": 4.1,
+    "p90": 6.1,
+    "max": 8.4
    },
    "estimateLeaveOneGameOut": {
     "n": 121,
     "mae": 2.71,
     "bias": -0.58,
-    "within5": 0.826
+    "within5": 0.826,
+    "p80": 4.1,
+    "p90": 6.1,
+    "max": 8.4
    },
    "lichessMethod": {
     "n": 121,
     "mae": 5.42,
     "bias": 1.74,
-    "within5": 0.562
+    "within5": 0.562,
+    "p80": 7.9,
+    "p90": 11.6,
+    "max": 22.9
    }
   }
  ],
@@ -214,7 +283,10 @@
   "n": 2,
   "mae": 3.4,
   "bias": 3.4,
-  "within5": 1
+  "within5": 1,
+  "p80": 4.9,
+  "p90": 4.9,
+  "max": 4.9
  },
  "coefficients": [
   57.79389,

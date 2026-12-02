@@ -83,10 +83,16 @@ export function Summary({ review, onJump, siteAccuracy, siteName, estimates }: P
 
 const ranges = estimateConfig.validRatingRanges as number[][]
 const ratingSpan = ranges.length ? `${Math.min(...ranges.map((r) => r[0]))}–${Math.max(...ranges.map((r) => r[1]))}` : ''
+const errorRange = (estimateConfig as { crossValidatedErrorRange?: { p80: number; p90: number } | null }).crossValidatedErrorRange
+// Rounded up so the stated range is never tighter than what was measured.
+const errorText = errorRange
+  ? `Usually within ${Math.ceil(errorRange.p80)} points of Chess.com's number (8 in 10 tested players) and within ` +
+    `${Math.ceil(errorRange.p90)} for 9 in 10, but sometimes more. `
+  : ''
 const ESTIMATE_TOOLTIP =
   `Approximate. Chess.com's own accuracy formula is private, so this is estimated from the average ` +
   `quality of each move, fitted on ${estimateConfig.fittedOn.games} reviewed Chess.com games ` +
-  `(players rated ${ratingSpan}). Typical error is about ±${Math.round(estimateConfig.crossValidatedMae ?? 0)} points. ` +
+  `(players rated ${ratingSpan}). ${errorText}` +
   `Shown only for Chess.com ratings and engine settings where it was tested. ` +
   `The large number is Cherry's own accuracy (Lichess method).`
 

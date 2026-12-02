@@ -45,6 +45,8 @@ export interface EstimateConfig {
   validRatingRanges: number[][]
   calibratedWith: { engine: string; depth: number; multiPv: number }
   crossValidatedMae: number | null
+  /** Cross-validated absolute error that 80% / 90% of player results fall within. */
+  crossValidatedErrorRange?: { p80: number; p90: number } | null
   fittedOn: { games: number; players: number; date: string }
 }
 

@@ -41,6 +41,10 @@
     "multiPv": 2
   },
   "crossValidatedMae": 2.97,
+  "crossValidatedErrorRange": {
+    "p80": 4.7,
+    "p90": 6.4
+  },
   "fittedOn": {
     "games": 355,
     "players": 708,

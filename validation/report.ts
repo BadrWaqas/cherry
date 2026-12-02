@@ -49,8 +49,10 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 const f1 = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(1))
 const sgn = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1))
 const c = (k: Counts) => `${k.inaccuracy}/${k.mistake}/${k.blunder}`
+const isDefault = (m: Meta) => m.engine === 'lite' && !m.nodes && m.depth === 16 && (m.multiPv ?? 2) === 2
 const label = (m: Meta) =>
-  `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, ${m.nodes ? `${(m.nodes / 1e6).toFixed(1)}M nodes` : `depth ${m.depth}`}, MultiPV ${m.multiPv ?? 2}`
+  `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, ${m.nodes ? `${(m.nodes / 1e6).toFixed(1)}M nodes` : `depth ${m.depth}`}, MultiPV ${m.multiPv ?? 2}${isDefault(m) ? ' (Cherry default)' : ''}`
+const order = (m: Meta) => (isDefault(m) ? 0 : m.nodes ? 2 : 1)
 function pearson(a: number[], b: number[]): number {
   const ma = mean(a)
   const mb = mean(b)
@@ -100,7 +102,7 @@ if (lichessRuns.length > 1) {
   )
   out.push('| Cherry setting | Mean accuracy diff | Mean abs diff | Largest diff | Mean eval diff | I/M/B total (Lichess → Cherry) | Same best move |')
   out.push('|---|---|---|---|---|---|---|')
-  for (const run of lichessRuns) {
+  for (const run of [...lichessRuns].sort((a, b) => order(a.meta) - order(b.meta))) {
     const g = run.games
     const d = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.cherry.accuracy[sd]! - x.lichess.accuracy[sd]!))
     const tot = (who: 'lichess' | 'cherry') =>
@@ -114,11 +116,11 @@ if (lichessRuns.length > 1) {
 }
 
 // ---------- Layer 2 ----------
-for (const run of lichessRuns.sort((a, b) => a.meta.engine.localeCompare(b.meta.engine))) {
+for (const run of [...lichessRuns].sort((a, b) => order(a.meta) - order(b.meta))) {
   const g = run.games
   out.push(`## Layer 2: Cherry’s engine vs Lichess (${label(run.meta)})`, '')
   out.push(
-    `Cherry analyses each game itself (${run.meta.pool} engines in parallel, MultiPV 2, hash cleared per position). Lichess’s numbers come from its own server analysis (Stockfish, about 1,000,000 nodes per move).`,
+    `Cherry analyses each game itself (${run.meta.pool} engines in parallel, hash cleared per position). Lichess’s numbers come from its own server analysis (full Stockfish network, 1,000,000 nodes per move for requested analysis).`,
     '',
   )
   const accDiffs = g.flatMap((x) => (['w', 'b'] as Side[]).map((s) => x.cherry.accuracy[s]! - x.lichess.accuracy[s]!))

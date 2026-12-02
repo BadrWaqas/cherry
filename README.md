@@ -127,6 +127,7 @@ Correctness matters more than looks here, so Cherry is checked against real game
 |---|---|
 | Lichess's own evals through Cherry's maths (18 games, 36 players) | Accuracy matches Lichess for **35/36** players after rounding (36/36 with Lichess's stored start eval), and all **222/222** Lichess judgments are reproduced with the same severity |
 | Cherry's engine vs Lichess's analysis (Lite, depth 16) | Accuracy differs by **2.1** points on average, with no bias (−0.1). Inaccuracies/mistakes/blunders total 95/42/84 against Lichess's 100/37/85 |
+| Same, with Lichess's own engine settings (Full, 1M nodes) | Titled games within **0.7** points; inaccuracy and blunder totals identical to Lichess (100 and 85). Club games read about 2.6 low because Stockfish 19 scales big advantages differently from Lichess's older engine |
 | Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.71 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
 | Determinism | Re-running the same games gives identical numbers, whatever the number of parallel engines |
 

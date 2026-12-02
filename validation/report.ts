@@ -174,5 +174,62 @@ for (const run of ccRuns.sort((a, b) => a.meta.engine.localeCompare(b.meta.engin
   out.push('')
 }
 
+
+// ---------- Chess.com-style estimate ----------
+interface FitStats {
+  n: number
+  mae: number
+  bias: number
+  within5: number
+}
+interface FitResult {
+  rows: number
+  games: number
+  groups?: number
+  rules: { minMoves: number; maxBandMae: number; minBandN: number }
+  models: (FitStats & { id: string; formula: string; leaveOneGameOutMae?: number })[]
+  chosen: string
+  bands: { band: [number, number]; enabled: boolean; estimate: FitStats; lichessMethod: FitStats }[]
+}
+if (existsSync(`${dir}/chesscom-fit.json`)) {
+  const fit = JSON.parse(readFileSync(`${dir}/chesscom-fit.json`, 'utf8')) as FitResult
+  const num = (x: number | null | undefined, d = 1) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(d))
+  const pct = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : `${Math.round(x * 100)}%`)
+  const enabled = fit.bands.filter((b) => b.enabled).map((b) => `${b.band[0]}–${b.band[1]}`)
+  out.push('## Chess.com-style estimate', '')
+  out.push(
+    `Cherry also shows a small, clearly labelled *Chess.com-style estimate* next to its main (Lichess-method) accuracy. Chess.com's formula is private, so this is a regression fitted on **${fit.games} games that Chess.com had reviewed** (${fit.rows} player results${fit.groups ? ` from ${fit.groups} sampled players` : ''}), spread evenly across Chess.com ratings 600–2500. The games were collected with \`validation/sampleChessCom.ts\` through Chess.com's public country and titled-player lists, analysed by Cherry with its default engine settings (Stockfish 19 Lite, depth 16), and fitted with \`validation/fitChessCom.ts\`.`,
+    '',
+  )
+  out.push(
+    `Every candidate model was tested with **leave-one-player-out cross-validation**: all games of one sampled player are predicted by a fit that never saw that player. This is stricter than leaving out single games, which is shown for comparison. Players with fewer than ${fit.rules.minMoves} moves are left out, and the app shows no estimate for them either.`,
+    '',
+  )
+  out.push('| Model | Error (leave-player-out) | Error (leave-game-out) | Within 5 points |', '|---|---|---|---|')
+  for (const m of fit.models)
+    out.push(`| \`${m.formula}\`${m.id === fit.chosen ? ' **(chosen)**' : ''} | ${num(m.mae, 2)} | ${num(m.leaveOneGameOutMae, 2)} | ${pct(m.within5)} |`)
+  out.push(
+    '',
+    '"mean" is the plain average of Cherry’s per-move accuracies for the player, and "rating" is the player’s Chess.com rating. "Error" is the mean absolute difference from Chess.com’s own accuracy.',
+    '',
+  )
+  out.push(
+    `A rating band is **enabled** only if its cross-validated error is at most ${fit.rules.maxBandMae} points with at least ${fit.rules.minBandN} player results. For comparison, the second-last column shows how far Cherry’s main (Lichess-method) accuracy is from Chess.com’s in the same band.`,
+    '',
+  )
+  out.push('| Chess.com rating | Players | Estimate error | Bias | Within 5 | Lichess-method error | Shown in app |', '|---|---|---|---|---|---|---|')
+  for (const b of fit.bands)
+    out.push(
+      `| ${b.band[0]}–${b.band[1]} | ${b.estimate.n} | ${num(b.estimate.mae)} | ${Number.isNaN(b.estimate.bias) ? '–' : sgn(b.estimate.bias)} | ${pct(b.estimate.within5)} | ${num(b.lichessMethod.mae)} | ${b.enabled ? '**yes**' : 'no'} |`,
+    )
+  out.push('')
+  out.push(
+    enabled.length
+      ? `The estimate is shown for Chess.com ratings ${enabled.join(', ')}. It is hidden for other ratings, for ratings that aren't Chess.com ratings (Lichess's rating scale differs), for players with fewer than ${fit.rules.minMoves} moves, and when the game was analysed with settings other than the calibrated ones. The coefficients live in \`src/config/chessComEstimate.json\`; re-running the three scripts regenerates them.`
+      : 'No rating band met the bar, so the app shows no estimate.',
+    '',
+  )
+}
+
 writeFileSync('validation/REPORT.md', out.join('\n'))
 console.log('wrote validation/REPORT.md')

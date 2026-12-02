@@ -183,6 +183,23 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
     const all: ChessComGame[] = files.flatMap((f) => (JSON.parse(readFileSync(`validation/cache/${f}`, 'utf8')).games as ChessComGame[]).reverse())
     games = all.filter((g) => g.accuracies && g.rules === 'chess' && g.pgn).slice(0, CC_GAMES)
   }
+  // Anonymous player groups for stricter cross-validation: each game is assigned
+  // to the player who appears most often in the sample (the sampled player).
+  // Only integers are stored, never names.
+  const names = games.map((g) => {
+    const h = parseGame(g.pgn!).headers
+    return [h.White ?? '', h.Black ?? ''].map((n) => n.toLowerCase())
+  })
+  const freq = new Map<string, number>()
+  names.flat().forEach((n) => freq.set(n, (freq.get(n) ?? 0) + 1))
+  const groupIds = new Map<string, number>()
+  const groupOf = (i: number) => {
+    const [w, b] = names[i]
+    const key = (freq.get(w) ?? 0) >= (freq.get(b) ?? 0) ? w : b
+    if (!groupIds.has(key)) groupIds.set(key, groupIds.size)
+    return groupIds.get(key)!
+  }
+
   const engines = createNodeEnginePool(POOL, ENGINE === 'full' ? 'single' : 'lite-single')
   const results = []
   try {
@@ -191,6 +208,7 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
       const t0 = Date.now()
       const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, multiPv: MULTIPV })
       const review = buildReview(game, evals, book)
+      const group = CC_SAMPLE ? groupOf(n) : null
       const userColor: Color | null = !CC_USER
         ? null
         : g.white.username.toLowerCase() === CC_USER
@@ -200,6 +218,7 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
             : null
       results.push({
         url: g.url,
+        ...(group == null ? {} : { group }),
         timeClass: g.time_class,
         ratings: { w: g.white.rating ?? null, b: g.black.rating ?? null },
         userColor,

@@ -8,15 +8,19 @@
  * Output: validation/results/chesscom-fit.json  (model comparison, per-band errors)
  *         src/config/chessComEstimate.json      (the coefficients the app uses)
  *
- * Every candidate model is scored by leave-one-game-out cross-validation: each
- * game is predicted by a fit that never saw it (both players removed together).
+ * Every candidate model is scored by leave-one-player-out cross-validation:
+ * all games of one sampled player are predicted by a fit that never saw them
+ * (leave-one-game-out is reported too).
  * The best model is kept, and the estimate is only enabled for rating bands
  * where its cross-validated error holds up.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { ESTIMATE_MODELS } from '../src/core/accuracy/chessComEstimate'
 
-const INPUT = 'validation/results/chesscom-sample-lite-d16.json'
+const argv = process.argv.slice(2)
+const INPUT = argv.includes('--input') ? argv[argv.indexOf('--input') + 1] : 'validation/results/chesscom-sample-lite-d16.json'
+/** --dry-run prints the comparison without writing the config or results. */
+const DRY_RUN = argv.includes('--dry-run')
 const BANDS: [number, number][] = [
   [600, 900],
   [900, 1200],
@@ -35,6 +39,7 @@ const MIN_MOVES = 10
 type Side = 'w' | 'b'
 interface SampleGame {
   url: string
+  group?: number
   ratings: Record<Side, number | null>
   plies: number
   chesscom: Record<Side, number>
@@ -43,6 +48,8 @@ interface SampleGame {
 }
 interface Row {
   game: number
+  /** Anonymous sampled-player group (falls back to the game). */
+  group: number
   rating: number
   moves: number
   cc: number
@@ -59,7 +66,7 @@ run.games.forEach((g, gi) => {
     const rating = g.ratings[s]
     const mean = g.moveStats[s].mean
     if (rating == null || mean == null || g.cherry[s] == null || moves < MIN_MOVES) continue
-    rows.push({ game: gi, rating, moves, cc: g.chesscom[s], mean, lichess: g.cherry[s]! })
+    rows.push({ game: gi, group: g.group ?? 100000 + gi, rating, moves, cc: g.chesscom[s], mean, lichess: g.cherry[s]! })
   }
 })
 
@@ -101,15 +108,19 @@ function fit(xs: number[][], ys: number[]): number[] {
 }
 const predict = (coef: number[], x: number[]) => Math.max(0, Math.min(100, x.reduce((t, v, i) => t + v * coef[i], 0)))
 
-/** Leave-one-game-out predictions for every row. */
-function crossValidate(model: Model): number[] {
+/**
+ * Cross-validated predictions for every row. `by: 'game'` leaves one game out
+ * at a time; `by: 'group'` leaves out every game of one sampled player, which
+ * is stricter (a player's games resemble each other).
+ */
+function crossValidate(model: Model, by: 'game' | 'group'): number[] {
   const preds = new Array(rows.length).fill(0)
-  const games = [...new Set(rows.map((r) => r.game))]
-  for (const g of games) {
-    const train = rows.filter((r) => r.game !== g)
+  const keys = [...new Set(rows.map((r) => r[by]))]
+  for (const k of keys) {
+    const train = rows.filter((r) => r[by] !== k)
     const coef = fit(train.map(model.features), train.map((r) => r.cc))
     rows.forEach((r, i) => {
-      if (r.game === g) preds[i] = predict(coef, model.features(r))
+      if (r[by] === k) preds[i] = predict(coef, model.features(r))
     })
   }
   return preds
@@ -129,8 +140,9 @@ const all = rows.map((_, i) => i)
 const inBand = ([lo, hi]: [number, number]) => all.filter((i) => rows[i].rating >= lo && rows[i].rating < hi)
 
 const comparison = MODELS.map((m) => {
-  const preds = crossValidate(m)
-  return { model: m, preds, overall: stats(preds, all) }
+  const preds = crossValidate(m, 'group') // stricter test decides
+  const byGame = crossValidate(m, 'game')
+  return { model: m, preds, byGame, overall: stats(preds, all), overallByGame: stats(byGame, all) }
 })
 comparison.sort((a, b) => a.overall.mae - b.overall.mae)
 const best = comparison[0]
@@ -143,6 +155,7 @@ const bands = BANDS.map((band) => {
   return {
     band,
     estimate: est,
+    estimateLeaveOneGameOut: stats(best.byGame, idx),
     lichessMethod: lichess,
     enabled: est.n >= MIN_BAND_N && est.mae <= MAX_BAND_MAE,
   }
@@ -168,9 +181,9 @@ const config = {
   fittedOn: { games: new Set(rows.map((r) => r.game)).size, players: rows.length, date: new Date().toISOString().slice(0, 10) },
 }
 mkdirSync('src/config', { recursive: true })
-writeFileSync('src/config/chessComEstimate.json', JSON.stringify(config, null, 2) + '\n')
+if (!DRY_RUN) writeFileSync('src/config/chessComEstimate.json', JSON.stringify(config, null, 2) + '\n')
 
-writeFileSync(
+if (!DRY_RUN) writeFileSync(
   'validation/results/chesscom-fit.json',
   JSON.stringify(
     {
@@ -178,9 +191,22 @@ writeFileSync(
       rows: rows.length,
       games: config.fittedOn.games,
       rules: { minMoves: MIN_MOVES, maxBandMae: MAX_BAND_MAE, minBandN: MIN_BAND_N },
-      models: comparison.map((c) => ({ id: c.model.id, formula: c.model.description, ...roundStats(c.overall) })),
+      groups: new Set(rows.map((r) => r.group)).size,
+      validation: 'leave-one-player-out (all games of a sampled player held out together); leave-one-game-out shown for comparison',
+      models: comparison.map((c) => ({
+        id: c.model.id,
+        formula: c.model.description,
+        ...roundStats(c.overall),
+        leaveOneGameOutMae: Math.round(c.overallByGame.mae * 100) / 100,
+      })),
       chosen: best.model.id,
-      bands: bands.map((b) => ({ band: b.band, enabled: b.enabled, estimate: roundStats(b.estimate), lichessMethod: roundStats(b.lichessMethod) })),
+      bands: bands.map((b) => ({
+        band: b.band,
+        enabled: b.enabled,
+        estimate: roundStats(b.estimate),
+        estimateLeaveOneGameOut: roundStats(b.estimateLeaveOneGameOut),
+        lichessMethod: roundStats(b.lichessMethod),
+      })),
       outsideBands: roundStats(stats(best.preds, all.filter((i) => rows[i].rating < 600 || rows[i].rating >= 2500))),
       coefficients: config.coefficients,
     },
@@ -194,7 +220,10 @@ function roundStats(s: ReturnType<typeof stats>) {
 }
 
 console.log(`${rows.length} player results from ${config.fittedOn.games} games`)
-for (const c of comparison) console.log(`  ${c.model.id.padEnd(32)} LOO MAE ${c.overall.mae.toFixed(2)}  within 5: ${(c.overall.within5 * 100).toFixed(0)}%`)
+for (const c of comparison)
+  console.log(
+    `  ${c.model.id.padEnd(32)} leave-player-out MAE ${c.overall.mae.toFixed(2)} (leave-game-out ${c.overallByGame.mae.toFixed(2)})  within 5: ${(c.overall.within5 * 100).toFixed(0)}%`,
+  )
 console.log(`chosen: ${best.model.id}`)
 for (const b of bands)
   console.log(

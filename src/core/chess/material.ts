@@ -24,8 +24,12 @@ export function materialBalance(fen: string, color: Color): number {
  * captures with its least valuable piece.
  */
 export function staticExchange(board: Chess, square: Square): number {
+  // Only the pieces attacking the square can capture on it. Generating just
+  // their moves (in board order, as a full move list would) is much faster.
   const captures = board
-    .moves({ verbose: true })
+    .attackers(square, board.turn())
+    .sort((a, b) => boardOrder(a) - boardOrder(b))
+    .flatMap((from) => board.moves({ square: from, verbose: true }))
     .filter((m) => m.to === square && m.captured && m.captured !== 'k')
   if (captures.length === 0) return 0
   captures.sort((a, b) => PIECE_VALUE[a.piece] - PIECE_VALUE[b.piece])
@@ -36,6 +40,11 @@ export function staticExchange(board: Chess, square: Square): number {
   const reply = staticExchange(board, square)
   board.undo()
   return Math.max(0, gain - reply)
+}
+
+/** a8 = 0 … h1 = 63: the order chess.js generates moves in. */
+function boardOrder(sq: Square): number {
+  return (8 - Number(sq[1])) * 8 + (sq.charCodeAt(0) - 97)
 }
 
 /**
@@ -87,6 +96,20 @@ export function detectSacrifice(
   fenAfter: string,
   move: { from: string; to: string; color: Color },
 ): SacrificeInfo | null {
+  // A pure function of the move, and a review asks about every move again on
+  // each live update, so remember recent answers.
+  const key = `${fenBefore}|${fenAfter}|${move.from}${move.to}`
+  if (sacrificeCache.has(key)) return sacrificeCache.get(key)!
+  const result = computeSacrifice(fenBefore, fenAfter, move)
+  if (sacrificeCache.size >= SACRIFICE_CACHE_SIZE) sacrificeCache.delete(sacrificeCache.keys().next().value!)
+  sacrificeCache.set(key, result)
+  return result
+}
+
+const SACRIFICE_CACHE_SIZE = 2000
+const sacrificeCache = new Map<string, SacrificeInfo | null>()
+
+function computeSacrifice(fenBefore: string, fenAfter: string, move: { from: string; to: string; color: Color }): SacrificeInfo | null {
   const color = move.color
   const gained = materialBalance(fenAfter, color) - materialBalance(fenBefore, color)
   const before = hangingMaterial(fenBefore, color)

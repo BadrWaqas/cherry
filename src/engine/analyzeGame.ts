@@ -22,6 +22,8 @@ export interface PositionEval {
 
 export interface AnalyzeOptions {
   depth: number
+  /** If set, search a fixed number of nodes per position instead of `depth`. */
+  nodes?: number
   /** Lines per position; 2 lets the classifier spot "only moves". */
   multiPv?: number
   signal?: AbortSignal
@@ -71,6 +73,7 @@ export async function analyzeGame(
         startFen: game.startFen,
         moves: game.moves.slice(0, index).map((m) => m.uci),
         depth: opts.depth,
+        nodes: opts.nodes,
         multiPv,
       },
       opts.signal,

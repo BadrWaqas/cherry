@@ -4,6 +4,60 @@ import { analyzeGame } from '../src/engine/analyzeGame'
 import { parseGame } from '../src/core/chess/pgn'
 import { checkmate, cp } from '../src/core/eval/score'
 import { createNodeEngine } from '../validation/nodeEngine'
+import { UciEngine } from '../src/engine/uciEngine'
+import type { UciTransport } from '../src/engine/types'
+
+/** Scripted stand-in for Stockfish that records every command it receives. */
+class FakeTransport implements UciTransport {
+  sent: string[] = []
+  private listener: (line: string) => void = () => {}
+  private readonly silent: boolean
+  constructor(silent = false) {
+    this.silent = silent
+  }
+  send(command: string): void {
+    this.sent.push(command)
+    if (this.silent) return
+    const reply = (l: string) => queueMicrotask(() => this.listener(l))
+    if (command === 'uci') reply('uciok')
+    if (command === 'isready') reply('readyok')
+    if (command.startsWith('go')) {
+      reply('info depth 12 multipv 1 score cp 31 pv e2e4 e7e5')
+      reply('info depth 12 multipv 2 score cp 20 pv d2d4')
+      reply('bestmove e2e4 ponder e7e5')
+    }
+  }
+  onLine(listener: (line: string) => void): void {
+    this.listener = listener
+  }
+  terminate(): void {}
+}
+
+describe('UciEngine protocol', () => {
+  it('sends position with move history, MultiPV and a node limit when asked', async () => {
+    const t = new FakeTransport()
+    const e = new UciEngine(t, { name: 'fake', hashMb: 16 })
+    const r = await e.analyse({ startFen: 'startpos-fen', moves: ['e2e4', 'e7e5'], depth: 16, nodes: 1_000_000, multiPv: 2 })
+    expect(t.sent).toContain('setoption name Hash value 16')
+    expect(t.sent).toContain('setoption name MultiPV value 2')
+    expect(t.sent).toContain('position fen startpos-fen moves e2e4 e7e5')
+    expect(t.sent).toContain('go nodes 1000000')
+    expect(r.bestMove).toBe('e2e4')
+    expect(r.lines.map((l) => l.pv[0])).toEqual(['e2e4', 'd2d4'])
+  })
+
+  it('searches to a fixed depth by default', async () => {
+    const t = new FakeTransport()
+    await new UciEngine(t, { name: 'fake' }).analyse({ startFen: 'x', moves: [], depth: 14, multiPv: 1 })
+    expect(t.sent).toContain('go depth 14')
+    expect(t.sent).toContain('position fen x')
+  })
+
+  it('fails instead of hanging when the engine never starts', async () => {
+    const e = new UciEngine(new FakeTransport(true), { name: 'dead', initTimeoutMs: 50 })
+    await expect(e.init()).rejects.toThrow(/didn’t start/)
+  })
+})
 
 describe('UCI parsing', () => {
   it('parses info lines with cp and mate scores', () => {

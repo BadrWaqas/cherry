@@ -22,6 +22,8 @@ export interface AnalyseRequest {
   startFen: string
   moves: readonly string[]
   depth: number
+  /** Search this many nodes instead of to a fixed depth (Lichess uses ~1,000,000). */
+  nodes?: number
   multiPv: number
 }
 

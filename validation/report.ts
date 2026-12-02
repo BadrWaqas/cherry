@@ -32,6 +32,8 @@ interface ChessComResult {
 interface Meta {
   engine: string
   depth: number
+  nodes?: number | null
+  multiPv?: number
   pool: number
   date: string
 }
@@ -46,7 +48,8 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 const f1 = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(1))
 const sgn = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1))
 const c = (k: Counts) => `${k.inaccuracy}/${k.mistake}/${k.blunder}`
-const label = (m: Meta) => `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, depth ${m.depth}`
+const label = (m: Meta) =>
+  `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, ${m.nodes ? `${(m.nodes / 1e6).toFixed(1)}M nodes` : `depth ${m.depth}`}, MultiPV ${m.multiPv ?? 2}`
 function pearson(a: number[], b: number[]): number {
   const ma = mean(a)
   const mb = mean(b)

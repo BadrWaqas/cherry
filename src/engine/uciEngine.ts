@@ -91,7 +91,7 @@ export class UciEngine implements Engine {
       signal?.addEventListener('abort', onAbort, { once: true })
       try {
         let bestMove: string | null = null
-        await this.sendAndWait(`go depth ${req.depth}`, (line) => {
+        await this.sendAndWait(req.nodes ? `go nodes ${req.nodes}` : `go depth ${req.depth}`, (line) => {
           const info = parseInfo(line)
           if (info) collector.push(info)
           const bm = parseBestMove(line)

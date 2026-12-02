@@ -72,6 +72,18 @@ describe('analyzeGame with real Stockfish (Node)', () => {
     expect(evals.every((e) => e.lines.length === 1 && e.bestMove)).toBe(true)
   }, 60_000)
 
+  it('gives identical results with a pool of parallel engines', async () => {
+    const game = parseGame('1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Qb6 *')
+    const pool = [createNodeEngine(), createNodeEngine(), createNodeEngine()]
+    try {
+      const single = await analyzeGame(game, engine, { depth: 10 })
+      const parallel = await analyzeGame(game, pool, { depth: 10 })
+      expect(parallel).toEqual(single)
+    } finally {
+      pool.forEach((e) => e.dispose())
+    }
+  }, 120_000)
+
   it('stops when cancelled', async () => {
     const game = parseGame('1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 *')
     const ctrl = new AbortController()

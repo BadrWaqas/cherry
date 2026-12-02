@@ -1,0 +1,51 @@
+import { CLASSIFICATION_LABEL } from '../../core/classify/types'
+import { formatScore } from '../../core/eval/score'
+import type { MoveReview } from '../../core/review/buildReview'
+import { ClassIcon } from './ClassIcon'
+
+/** Verdict for the move that led to the current position. */
+export function MoveInfo({ move }: { move: MoveReview | null }) {
+  if (!move) {
+    return (
+      <div className="move-info">
+        <p className="muted">Starting position. Use → or click a move to step through the game.</p>
+      </div>
+    )
+  }
+  const { classification, facts } = move
+  const moveText = `${move.move.moveNumber}${move.move.color === 'w' ? '.' : '...'} ${move.move.san}`
+  const showBest = !facts.playedIsBest && move.bestMoveSan && classification !== 'book'
+
+  return (
+    <div className="move-info">
+      <div className="move-info__head">
+        <ClassIcon type={classification} size="md" />
+        <strong>
+          {moveText} is {article(classification)} {CLASSIFICATION_LABEL[classification].toLowerCase()} move
+        </strong>
+        <span className="move-info__eval">{formatScore(move.scoreAfter)}</span>
+      </div>
+      <ul className="move-info__facts">
+        {showBest && <li>Best was {move.bestMoveSan}</li>}
+        {facts.deliversMate && <li>Checkmate.</li>}
+        {facts.missedMateIn != null && <li>Missed a forced mate in {facts.missedMateIn}.</li>}
+        {facts.allowsMateIn != null && <li>Allows mate in {facts.allowsMateIn}.</li>}
+        {classification === 'brilliant' && facts.sacrifice && (
+          <li>Sacrifices material ({facts.sacrifice.amount} pawn{facts.sacrifice.amount === 1 ? '' : 's'}) and it works.</li>
+        )}
+        {!facts.playedIsBest && classification !== 'book' && (
+          <li className="muted">
+            Win chance {facts.winBefore.toFixed(0)}% → {facts.winAfter.toFixed(0)}% · move accuracy {move.accuracy.toFixed(0)}
+          </li>
+        )}
+      </ul>
+      {move.bestLineSan.length > 0 && !facts.playedIsBest && classification !== 'book' && (
+        <p className="move-info__line muted">Engine line: {move.bestLineSan.slice(0, 6).join(' ')}</p>
+      )}
+    </div>
+  )
+}
+
+function article(c: string): string {
+  return /^[aeiou]/i.test(c) ? 'an' : 'a'
+}

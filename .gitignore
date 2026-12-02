@@ -28,3 +28,6 @@ public/engine/
 
 # Validation scratch output (the report itself is committed)
 validation/cache/
+
+# Local editor/assistant tooling
+.claude/

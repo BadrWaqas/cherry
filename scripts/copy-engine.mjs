@@ -13,17 +13,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, 'node_modules', 'stockfish', 'bin')
 const out = join(root, 'public', 'engine')
 
-const files = [
-  'stockfish-19-lite-single.js',
-  'stockfish-19-lite-single.wasm',
-  'stockfish-19-lite.js',
-  'stockfish-19-lite.wasm',
-  'stockfish-19-single.js',
-  'stockfish-19.js',
-]
-if (process.env.CHERRY_LOCAL_FULL_WASM === '1') {
-  files.push('stockfish-19-single.wasm', 'stockfish-19.wasm')
-}
+// Single-threaded builds only: Cherry runs several of them in parallel
+// (see src/engine/browserEngine.ts for why).
+const files = ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm', 'stockfish-19-single.js']
+if (process.env.CHERRY_LOCAL_FULL_WASM === '1') files.push('stockfish-19-single.wasm')
 
 mkdirSync(out, { recursive: true })
 for (const f of files) {

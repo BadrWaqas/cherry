@@ -1,0 +1,1713 @@
+{
+ "meta": {
+  "engine": "lite",
+  "depth": 16,
+  "nodes": null,
+  "pool": 10,
+  "multiPv": 1,
+  "secondLine": "targeted",
+  "date": "2026-12-02"
+ },
+ "games": [
+  {
+   "url": "https://www.chess.com/game/live/188500434334",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1350,
+    "b": 1318
+   },
+   "userColor": "w",
+   "plies": 71,
+   "chesscom": {
+    "w": 69.28,
+    "b": 52.63
+   },
+   "cherry": {
+    "w": 72.4,
+    "b": 66.3
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 14,
+     "excellent": 3,
+     "good": 5,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 5
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 4,
+     "best": 15,
+     "excellent": 0,
+     "good": 2,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 1,
+     "blunder": 7
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 2,
+     "mistake": 1,
+     "blunder": 5
+    },
+    "b": {
+     "inaccuracy": 3,
+     "mistake": 1,
+     "blunder": 7
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 82.21,
+     "harmonic": 69.9,
+     "worst": "30.Nb4 (23%)"
+    },
+    "b": {
+     "mean": 79.49,
+     "harmonic": 65.4,
+     "worst": "30...Qc4+ (24%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188500288206",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1335,
+    "b": 1342
+   },
+   "userColor": "b",
+   "plies": 21,
+   "chesscom": {
+    "w": 89.2,
+    "b": 61.75
+   },
+   "cherry": {
+    "w": 84.5,
+    "b": 58
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 3,
+     "excellent": 0,
+     "good": 0,
+     "book": 5,
+     "inaccuracy": 0,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 0
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 2,
+     "excellent": 0,
+     "good": 0,
+     "book": 4,
+     "inaccuracy": 1,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 2
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 0,
+     "mistake": 1,
+     "blunder": 0
+    },
+    "b": {
+     "inaccuracy": 1,
+     "mistake": 0,
+     "blunder": 2
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 93.34,
+     "harmonic": 91,
+     "worst": "9.f3 (58%)"
+    },
+    "b": {
+     "mean": 83.71,
+     "harmonic": 67.7,
+     "worst": "9...Bd6 (23%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188499213740",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1343,
+    "b": 1344
+   },
+   "userColor": "w",
+   "plies": 118,
+   "chesscom": {
+    "w": 68.09,
+    "b": 68.14
+   },
+   "cherry": {
+    "w": 73.7,
+    "b": 76.7
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 5,
+     "best": 25,
+     "excellent": 5,
+     "good": 7,
+     "book": 2,
+     "inaccuracy": 6,
+     "mistake": 3,
+     "miss": 0,
+     "blunder": 6
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 9,
+     "best": 20,
+     "excellent": 7,
+     "good": 9,
+     "book": 2,
+     "inaccuracy": 3,
+     "mistake": 2,
+     "miss": 1,
+     "blunder": 6
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 6,
+     "mistake": 3,
+     "blunder": 6
+    },
+    "b": {
+     "inaccuracy": 4,
+     "mistake": 2,
+     "blunder": 6
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 84.78,
+     "harmonic": 68.8,
+     "worst": "20.Bc4 (15%)"
+    },
+    "b": {
+     "mean": 87.09,
+     "harmonic": 73.2,
+     "worst": "20...Rf8 (15%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188495465848",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1342,
+    "b": 1354
+   },
+   "userColor": "w",
+   "plies": 58,
+   "chesscom": {
+    "w": 63.46,
+    "b": 76.91
+   },
+   "cherry": {
+    "w": 78.4,
+    "b": 87.5
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 8,
+     "excellent": 4,
+     "good": 5,
+     "book": 3,
+     "inaccuracy": 4,
+     "mistake": 2,
+     "miss": 2,
+     "blunder": 1
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 10,
+     "excellent": 4,
+     "good": 5,
+     "book": 2,
+     "inaccuracy": 2,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 4,
+     "mistake": 4,
+     "blunder": 1
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 2,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 84.32,
+     "harmonic": 78.5,
+     "worst": "12.e6 (30%)"
+    },
+    "b": {
+     "mean": 89.83,
+     "harmonic": 86.4,
+     "worst": "6...g5 (46%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188411700672",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1342,
+    "b": 1311
+   },
+   "userColor": "b",
+   "plies": 31,
+   "chesscom": {
+    "w": 86.32,
+    "b": 73.67
+   },
+   "cherry": {
+    "w": 84,
+    "b": 57.7
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 7,
+     "excellent": 0,
+     "good": 0,
+     "book": 5,
+     "inaccuracy": 2,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 1
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 7,
+     "excellent": 0,
+     "good": 1,
+     "book": 5,
+     "inaccuracy": 0,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 2
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 2,
+     "mistake": 0,
+     "blunder": 1
+    },
+    "b": {
+     "inaccuracy": 0,
+     "mistake": 0,
+     "blunder": 2
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 92.22,
+     "harmonic": 88.6,
+     "worst": "10.Be5 (48%)"
+    },
+    "b": {
+     "mean": 87.37,
+     "harmonic": 58.8,
+     "worst": "11...d5 (11%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188401879032",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1243,
+    "b": 1247
+   },
+   "userColor": "b",
+   "plies": 59,
+   "chesscom": {
+    "w": 79.97,
+    "b": 67.82
+   },
+   "cherry": {
+    "w": 88.3,
+    "b": 75.6
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 14,
+     "excellent": 2,
+     "good": 2,
+     "book": 4,
+     "inaccuracy": 4,
+     "mistake": 1,
+     "miss": 1,
+     "blunder": 1
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 9,
+     "excellent": 3,
+     "good": 4,
+     "book": 3,
+     "inaccuracy": 5,
+     "mistake": 3,
+     "miss": 1,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 5,
+     "mistake": 1,
+     "blunder": 1
+    },
+    "b": {
+     "inaccuracy": 5,
+     "mistake": 4,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 92.66,
+     "harmonic": 89.4,
+     "worst": "5.Nxc6 (46%)"
+    },
+    "b": {
+     "mean": 88.26,
+     "harmonic": 79.7,
+     "worst": "15...Rde8 (23%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188399759644",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1247,
+    "b": 1265
+   },
+   "userColor": "w",
+   "plies": 62,
+   "chesscom": {
+    "w": 80.28,
+    "b": 93.5
+   },
+   "cherry": {
+    "w": 85.8,
+    "b": 94.1
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 12,
+     "excellent": 7,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 3,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 1
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 20,
+     "excellent": 4,
+     "good": 1,
+     "book": 2,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 0
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 3,
+     "mistake": 2,
+     "blunder": 1
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 1,
+     "blunder": 0
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 91.02,
+     "harmonic": 87.4,
+     "worst": "16.Rg1 (46%)"
+    },
+    "b": {
+     "mean": 96.07,
+     "harmonic": 95,
+     "worst": "6...Nf6 (61%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188202242572",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1233,
+    "b": 1231
+   },
+   "userColor": "b",
+   "plies": 81,
+   "chesscom": {
+    "w": 72.16,
+    "b": 70.66
+   },
+   "cherry": {
+    "w": 76.5,
+    "b": 66
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 20,
+     "excellent": 3,
+     "good": 4,
+     "book": 4,
+     "inaccuracy": 4,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 5
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 20,
+     "excellent": 2,
+     "good": 5,
+     "book": 3,
+     "inaccuracy": 5,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 5
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 4,
+     "mistake": 0,
+     "blunder": 5
+    },
+    "b": {
+     "inaccuracy": 5,
+     "mistake": 0,
+     "blunder": 5
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 88.25,
+     "harmonic": 75.8,
+     "worst": "13.Na3 (19%)"
+    },
+    "b": {
+     "mean": 86.66,
+     "harmonic": 58.1,
+     "worst": "11...O-O-O (6%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/188049227556",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1252,
+    "b": 1231
+   },
+   "userColor": "b",
+   "plies": 157,
+   "chesscom": {
+    "w": 77.97,
+    "b": 74.13
+   },
+   "cherry": {
+    "w": 75.5,
+    "b": 74.6
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 43,
+     "excellent": 5,
+     "good": 11,
+     "book": 3,
+     "inaccuracy": 8,
+     "mistake": 0,
+     "miss": 1,
+     "blunder": 6
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 43,
+     "excellent": 7,
+     "good": 6,
+     "book": 3,
+     "inaccuracy": 7,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 9
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 8,
+     "mistake": 1,
+     "blunder": 6
+    },
+    "b": {
+     "inaccuracy": 7,
+     "mistake": 1,
+     "blunder": 9
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 89.92,
+     "harmonic": 70.5,
+     "worst": "24.Ng3 (6%)"
+    },
+    "b": {
+     "mean": 88.78,
+     "harmonic": 73,
+     "worst": "19...Re8 (16%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187951952740",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1239,
+    "b": 1233
+   },
+   "userColor": "w",
+   "plies": 220,
+   "chesscom": {
+    "w": 91.08,
+    "b": 93.47
+   },
+   "cherry": {
+    "w": 91.5,
+    "b": 96.7
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 68,
+     "excellent": 24,
+     "good": 7,
+     "book": 3,
+     "inaccuracy": 6,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 1
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 72,
+     "excellent": 15,
+     "good": 12,
+     "book": 3,
+     "inaccuracy": 4,
+     "mistake": 0,
+     "miss": 3,
+     "blunder": 0
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 6,
+     "mistake": 1,
+     "blunder": 1
+    },
+    "b": {
+     "inaccuracy": 7,
+     "mistake": 0,
+     "blunder": 0
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 96.47,
+     "harmonic": 93,
+     "worst": "12.Nd6+ (18%)"
+    },
+    "b": {
+     "mean": 97.3,
+     "harmonic": 96.8,
+     "worst": "5...d4 (66%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187940322894",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1264,
+    "b": 1284
+   },
+   "userColor": "w",
+   "plies": 112,
+   "chesscom": {
+    "w": 51.68,
+    "b": 53.91
+   },
+   "cherry": {
+    "w": 42.7,
+    "b": 47.9
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 26,
+     "excellent": 4,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 4,
+     "mistake": 5,
+     "miss": 1,
+     "blunder": 9
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 27,
+     "excellent": 5,
+     "good": 0,
+     "book": 2,
+     "inaccuracy": 7,
+     "mistake": 1,
+     "miss": 1,
+     "blunder": 10
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 5,
+     "mistake": 5,
+     "blunder": 9
+    },
+    "b": {
+     "inaccuracy": 8,
+     "mistake": 1,
+     "blunder": 10
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 79.19,
+     "harmonic": 14.6,
+     "worst": "49.g3 (0%)"
+    },
+    "b": {
+     "mean": 80.42,
+     "harmonic": 21,
+     "worst": "49...a2 (0%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187939453530",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1234,
+    "b": 1264
+   },
+   "userColor": "b",
+   "plies": 128,
+   "chesscom": {
+    "w": 62.67,
+    "b": 73.28
+   },
+   "cherry": {
+    "w": 74.1,
+    "b": 69.1
+   },
+   "counts": {
+    "w": {
+     "brilliant": 1,
+     "great": 6,
+     "best": 34,
+     "excellent": 1,
+     "good": 2,
+     "book": 4,
+     "inaccuracy": 5,
+     "mistake": 4,
+     "miss": 0,
+     "blunder": 7
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 6,
+     "best": 40,
+     "excellent": 2,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 7
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 5,
+     "mistake": 4,
+     "blunder": 7
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 1,
+     "blunder": 7
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 87.14,
+     "harmonic": 70.4,
+     "worst": "47.Ke5 (14%)"
+    },
+    "b": {
+     "mean": 90.01,
+     "harmonic": 54.6,
+     "worst": "21...Rd2 (2%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187939253698",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1256,
+    "b": 1243
+   },
+   "userColor": "w",
+   "plies": 29,
+   "chesscom": {
+    "w": 95.51,
+    "b": 69.78
+   },
+   "cherry": {
+    "w": 87.8,
+    "b": 72
+   },
+   "counts": {
+    "w": {
+     "brilliant": 1,
+     "great": 2,
+     "best": 6,
+     "excellent": 2,
+     "good": 0,
+     "book": 3,
+     "inaccuracy": 0,
+     "mistake": 0,
+     "miss": 1,
+     "blunder": 0
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 5,
+     "excellent": 0,
+     "good": 1,
+     "book": 2,
+     "inaccuracy": 3,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 0,
+     "mistake": 1,
+     "blunder": 0
+    },
+    "b": {
+     "inaccuracy": 3,
+     "mistake": 2,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 95.82,
+     "harmonic": 94.2,
+     "worst": "9.Qd3 (59%)"
+    },
+    "b": {
+     "mean": 85.14,
+     "harmonic": 79.7,
+     "worst": "7...c5 (41%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187938997186",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1210,
+    "b": 1248
+   },
+   "userColor": "b",
+   "plies": 30,
+   "chesscom": {
+    "w": 57.48,
+    "b": 58.83
+   },
+   "cherry": {
+    "w": 55.6,
+    "b": 80.8
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 6,
+     "excellent": 0,
+     "good": 1,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 4,
+     "excellent": 0,
+     "good": 2,
+     "book": 3,
+     "inaccuracy": 1,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 3,
+     "mistake": 0,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 2,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 80.65,
+     "harmonic": 53.2,
+     "worst": "15.Rxg7 (10%)"
+    },
+    "b": {
+     "mean": 85.14,
+     "harmonic": 79.4,
+     "worst": "13...Nxf3 (44%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187937921818",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1249,
+    "b": 1220
+   },
+   "userColor": "w",
+   "plies": 91,
+   "chesscom": {
+    "w": 75.53,
+    "b": 70.06
+   },
+   "cherry": {
+    "w": 74.6,
+    "b": 66.7
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 4,
+     "best": 22,
+     "excellent": 3,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 6,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 4
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 19,
+     "excellent": 8,
+     "good": 2,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 3,
+     "miss": 0,
+     "blunder": 5
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 6,
+     "mistake": 1,
+     "blunder": 4
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 3,
+     "blunder": 5
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 87.27,
+     "harmonic": 70.4,
+     "worst": "25.Bxf7 (9%)"
+    },
+    "b": {
+     "mean": 85.53,
+     "harmonic": 56.5,
+     "worst": "25...Ne5 (4%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187937113284",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1241,
+    "b": 1267
+   },
+   "userColor": "w",
+   "plies": 78,
+   "chesscom": {
+    "w": 70.89,
+    "b": 76.32
+   },
+   "cherry": {
+    "w": 42.5,
+    "b": 54.3
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 14,
+     "excellent": 4,
+     "good": 8,
+     "book": 3,
+     "inaccuracy": 5,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 20,
+     "excellent": 5,
+     "good": 2,
+     "book": 3,
+     "inaccuracy": 0,
+     "mistake": 1,
+     "miss": 4,
+     "blunder": 3
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 5,
+     "mistake": 1,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 3,
+     "mistake": 2,
+     "blunder": 3
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 88.27,
+     "harmonic": 20,
+     "worst": "16.Bd6 (1%)"
+    },
+    "b": {
+     "mean": 89.63,
+     "harmonic": 38.8,
+     "worst": "13...Nxf2 (3%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187877405060",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1228,
+    "b": 1249
+   },
+   "userColor": "b",
+   "plies": 36,
+   "chesscom": {
+    "w": 50.01,
+    "b": 64.46
+   },
+   "cherry": {
+    "w": 44.7,
+    "b": 71.2
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 5,
+     "excellent": 3,
+     "good": 3,
+     "book": 2,
+     "inaccuracy": 0,
+     "mistake": 0,
+     "miss": 2,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 7,
+     "excellent": 0,
+     "good": 4,
+     "book": 2,
+     "inaccuracy": 1,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 2
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 0,
+     "mistake": 2,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 1,
+     "mistake": 1,
+     "blunder": 2
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 81.75,
+     "harmonic": 35.9,
+     "worst": "13.Nxf7 (3%)"
+    },
+    "b": {
+     "mean": 84.97,
+     "harmonic": 75,
+     "worst": "7...O-O-O (29%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187799682754",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1248,
+    "b": 1212
+   },
+   "userColor": "w",
+   "plies": 39,
+   "chesscom": {
+    "w": 73.52,
+    "b": 74.08
+   },
+   "cherry": {
+    "w": 80.5,
+    "b": 45
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 6,
+     "excellent": 2,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 3,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 2
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 6,
+     "excellent": 2,
+     "good": 3,
+     "book": 2,
+     "inaccuracy": 3,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 3,
+     "mistake": 0,
+     "blunder": 2
+    },
+    "b": {
+     "inaccuracy": 3,
+     "mistake": 1,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 86.71,
+     "harmonic": 82.8,
+     "worst": "19.Bxh6 (49%)"
+    },
+    "b": {
+     "mean": 85.76,
+     "harmonic": 22.3,
+     "worst": "19...Rfe8 (2%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187731940786",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1191,
+    "b": 1240
+   },
+   "userColor": "b",
+   "plies": 26,
+   "chesscom": {
+    "w": 60.31,
+    "b": 84.43
+   },
+   "cherry": {
+    "w": 56.6,
+    "b": 57.7
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 3,
+     "excellent": 1,
+     "good": 2,
+     "book": 2,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 2
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 5,
+     "excellent": 3,
+     "good": 0,
+     "book": 2,
+     "inaccuracy": 0,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 2,
+     "mistake": 1,
+     "blunder": 2
+    },
+    "b": {
+     "inaccuracy": 0,
+     "mistake": 0,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 78.67,
+     "harmonic": 63.1,
+     "worst": "6.Bxc4 (20%)"
+    },
+    "b": {
+     "mean": 92.21,
+     "harmonic": 70.6,
+     "worst": "5...Bb4 (16%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187713258754",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1229,
+    "b": 1225
+   },
+   "userColor": "b",
+   "plies": 163,
+   "chesscom": {
+    "w": 82.53,
+    "b": 84.25
+   },
+   "cherry": {
+    "w": 82.8,
+    "b": 77.9
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 52,
+     "excellent": 12,
+     "good": 6,
+     "book": 2,
+     "inaccuracy": 3,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 5
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 44,
+     "excellent": 16,
+     "good": 9,
+     "book": 1,
+     "inaccuracy": 2,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 5
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 3,
+     "mistake": 0,
+     "blunder": 5
+    },
+    "b": {
+     "inaccuracy": 2,
+     "mistake": 1,
+     "blunder": 5
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 92.81,
+     "harmonic": 82.6,
+     "worst": "61.h6 (18%)"
+    },
+    "b": {
+     "mean": 91.75,
+     "harmonic": 76,
+     "worst": "65...Kf6 (15%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187466836722",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1203,
+    "b": 1225
+   },
+   "userColor": "b",
+   "plies": 102,
+   "chesscom": {
+    "w": 70.53,
+    "b": 71.93
+   },
+   "cherry": {
+    "w": 72.6,
+    "b": 73.2
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 2,
+     "best": 24,
+     "excellent": 3,
+     "good": 6,
+     "book": 3,
+     "inaccuracy": 6,
+     "mistake": 0,
+     "miss": 2,
+     "blunder": 5
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 28,
+     "excellent": 2,
+     "good": 5,
+     "book": 3,
+     "inaccuracy": 5,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 5
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 6,
+     "mistake": 2,
+     "blunder": 5
+    },
+    "b": {
+     "inaccuracy": 5,
+     "mistake": 2,
+     "blunder": 5
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 85.78,
+     "harmonic": 71.9,
+     "worst": "43.Rc4+ (14%)"
+    },
+    "b": {
+     "mean": 86.51,
+     "harmonic": 71.5,
+     "worst": "39...Rh3 (15%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187409918982",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1225,
+    "b": 1200
+   },
+   "userColor": "w",
+   "plies": 105,
+   "chesscom": {
+    "w": 63.59,
+    "b": 51.81
+   },
+   "cherry": {
+    "w": 45.6,
+    "b": 44.4
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 5,
+     "best": 24,
+     "excellent": 3,
+     "good": 4,
+     "book": 3,
+     "inaccuracy": 5,
+     "mistake": 1,
+     "miss": 0,
+     "blunder": 8
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 24,
+     "excellent": 1,
+     "good": 7,
+     "book": 3,
+     "inaccuracy": 4,
+     "mistake": 0,
+     "miss": 0,
+     "blunder": 12
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 5,
+     "mistake": 1,
+     "blunder": 8
+    },
+    "b": {
+     "inaccuracy": 4,
+     "mistake": 0,
+     "blunder": 12
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 82.65,
+     "harmonic": 19.2,
+     "worst": "42.Kc5 (0%)"
+    },
+    "b": {
+     "mean": 78.54,
+     "harmonic": 22.2,
+     "worst": "43...Qg5+ (1%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187404000850",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1224,
+    "b": 1228
+   },
+   "userColor": "w",
+   "plies": 57,
+   "chesscom": {
+    "w": 59.42,
+    "b": 51.43
+   },
+   "cherry": {
+    "w": 72.1,
+    "b": 57.1
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 16,
+     "excellent": 0,
+     "good": 1,
+     "book": 3,
+     "inaccuracy": 3,
+     "mistake": 0,
+     "miss": 3,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 0,
+     "best": 12,
+     "excellent": 0,
+     "good": 3,
+     "book": 2,
+     "inaccuracy": 5,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 4
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 6,
+     "mistake": 0,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 5,
+     "mistake": 2,
+     "blunder": 4
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 85.96,
+     "harmonic": 72.1,
+     "worst": "20.Rf5 (23%)"
+    },
+    "b": {
+     "mean": 83,
+     "harmonic": 44.9,
+     "worst": "20...Ne7 (4%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/187267678074",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1202,
+    "b": 1198
+   },
+   "userColor": "w",
+   "plies": 114,
+   "chesscom": {
+    "w": 78.88,
+    "b": 84.38
+   },
+   "cherry": {
+    "w": 82.8,
+    "b": 87
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 3,
+     "best": 36,
+     "excellent": 4,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 2,
+     "mistake": 2,
+     "miss": 1,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 1,
+     "great": 5,
+     "best": 39,
+     "excellent": 1,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 0,
+     "mistake": 2,
+     "miss": 0,
+     "blunder": 3
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 3,
+     "mistake": 3,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 1,
+     "mistake": 2,
+     "blunder": 3
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 91.27,
+     "harmonic": 84.6,
+     "worst": "16.c4 (29%)"
+    },
+    "b": {
+     "mean": 93.55,
+     "harmonic": 88,
+     "worst": "9...Bc5 (29%)"
+    }
+   }
+  },
+  {
+   "url": "https://www.chess.com/game/live/186877847326",
+   "timeClass": "rapid",
+   "ratings": {
+    "w": 1201,
+    "b": 1205
+   },
+   "userColor": "b",
+   "plies": 65,
+   "chesscom": {
+    "w": 81.24,
+    "b": 63.74
+   },
+   "cherry": {
+    "w": 85.2,
+    "b": 78.3
+   },
+   "counts": {
+    "w": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 19,
+     "excellent": 2,
+     "good": 3,
+     "book": 3,
+     "inaccuracy": 0,
+     "mistake": 1,
+     "miss": 1,
+     "blunder": 3
+    },
+    "b": {
+     "brilliant": 0,
+     "great": 1,
+     "best": 11,
+     "excellent": 4,
+     "good": 5,
+     "book": 2,
+     "inaccuracy": 1,
+     "mistake": 7,
+     "miss": 0,
+     "blunder": 1
+    }
+   },
+   "judgmentCounts": {
+    "w": {
+     "inaccuracy": 1,
+     "mistake": 1,
+     "blunder": 3
+    },
+    "b": {
+     "inaccuracy": 1,
+     "mistake": 7,
+     "blunder": 1
+    }
+   },
+   "moveStats": {
+    "w": {
+     "mean": 90.53,
+     "harmonic": 85.8,
+     "worst": "24.Ra1 (39%)"
+    },
+    "b": {
+     "mean": 85.07,
+     "harmonic": 80.4,
+     "worst": "27...Kd8 (41%)"
+    }
+   }
+  }
+ ]
+}

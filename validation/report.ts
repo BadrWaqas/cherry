@@ -115,6 +115,69 @@ if (lichessRuns.length > 1) {
   out.push('')
 }
 
+// ---------- Search-method experiment ----------
+// validation/results/experiments/*-targeted.json: one line per position, plus a
+// search for the best other move only where the classifier uses it.
+const expDir = `${dir}/experiments`
+const expFiles = existsSync(expDir) ? readdirSync(expDir) : []
+const loadExp = <T>(f: string) => JSON.parse(readFileSync(`${expDir}/${f}`, 'utf8')) as { meta: Meta; games: T[] }
+const expLichess = expFiles.find((f) => f.startsWith('lichess-') && f.endsWith('-targeted.json'))
+const expCc = expFiles.find((f) => f.startsWith('chesscom-') && f.endsWith('-targeted.json'))
+const defLichess = lichessRuns.find((r) => isDefault(r.meta))
+const defCc = ccRuns.find((r) => isDefault(r.meta))
+if (expLichess && expCc && defLichess && defCc) {
+  const lichessStats = (g: LichessResult[]) => {
+    const d = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.cherry.accuracy[sd]! - x.lichess.accuracy[sd]!))
+    const players = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.lichess.counts[sd].blunder === x.cherry.counts[sd].blunder))
+    const tot = (who: 'lichess' | 'cherry') =>
+      (['inaccuracy', 'mistake', 'blunder'] as (keyof Counts)[]).map((k) => g.reduce((t, x) => t + x[who].counts.w[k] + x[who].counts.b[k], 0))
+    const totalOff = tot('lichess').reduce((t, v, i) => t + Math.abs(v - tot('cherry')[i]), 0)
+    return [
+      mean(d.map(Math.abs)).toFixed(2),
+      `${d.filter((x) => Math.abs(x) <= 2).length} / ${d.length}`,
+      `${mean(g.map((x) => x.evals.meanWin)).toFixed(2)}%`,
+      `${tot('cherry').join('/')} (off by ${totalOff})`,
+      `${players.filter(Boolean).length} / ${players.length}`,
+      `${mean(g.map((x) => x.bestMoveAgreementOnJudgedMoves).filter((x): x is number => x != null)).toFixed(0)}%`,
+    ]
+  }
+  const ccStats = (g: ChessComResult[]) => {
+    const p = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => ({ cc: x.chesscom[sd], ch: x.cherry[sd]! })))
+    return [mean(p.map((x) => Math.abs(x.ch - x.cc))).toFixed(2), pearson(p.map((x) => x.cc), p.map((x) => x.ch)).toFixed(3)]
+  }
+  const rows = [
+    ['Mean abs accuracy diff vs Lichess (lower is better)', 0],
+    ['Players within 2 points of Lichess', 1],
+    ['Mean eval diff vs Lichess per position', 2],
+    [`I/M/B totals (Lichess ${(() => {
+      const g = defLichess.games
+      return (['inaccuracy', 'mistake', 'blunder'] as (keyof Counts)[]).map((k) => g.reduce((t, x) => t + x.lichess.counts.w[k] + x.lichess.counts.b[k], 0)).join('/')
+    })()})`, 3],
+    ['Players with the same number of blunders as Lichess', 4],
+    ['Same best move as Lichess on moves Lichess flagged', 5],
+  ] as const
+  const before = lichessStats(defLichess.games)
+  const after = lichessStats(loadExp<LichessResult>(expLichess).games)
+  const ccBefore = ccStats(defCc.games)
+  const ccAfter = ccStats(loadExp<ChessComResult>(expCc).games)
+  out.push('## Experiment: one line plus a targeted second-best search (not adopted)', '')
+  out.push(
+    'Two lines per position (MultiPV 2) cost 2–3.6× the engine time of one line, and only "Great" (plus one Brilliant check) uses the second line. ' +
+      'The experiment searched one line everywhere, then searched all the *other* legal moves only where the classifier would use the result. ' +
+      'That cut engine time by about 40–60% on the test games, but it changes every evaluation (a one-line search is a different search), so it was validated first:',
+    '',
+  )
+  out.push('| Measure | Two lines (Cherry default) | One line + targeted |', '|---|---|---|')
+  for (const [name, i] of rows) out.push(`| ${name} | ${before[i]} | ${after[i]} |`)
+  out.push(`| Mean abs diff vs Chess.com accuracy (${defCc.games.length} games) | ${ccBefore[0]} | ${ccAfter[0]} |`)
+  out.push(`| Correlation with Chess.com accuracy | ${ccBefore[1]} | ${ccAfter[1]} |`, '')
+  out.push(
+    'Every measure above got slightly worse, so Cherry keeps two lines for its final numbers. ' +
+      'The speed-ups that shipped (a quick first pass, refining in viewing order, fewer engines on phones, idle engines covering slow ones, saved reviews) leave every final evaluation unchanged.',
+    '',
+  )
+}
+
 // ---------- Layer 2 ----------
 for (const run of [...lichessRuns].sort((a, b) => order(a.meta) - order(b.meta))) {
   const g = run.games

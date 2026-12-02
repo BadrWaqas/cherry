@@ -54,6 +54,23 @@ The same games analysed by Cherry with different engine settings. Lichess analys
 | Stockfish 19 Full, depth 16, MultiPV 2 | -1.6 | 2.2 | -9.0 | 1.7% | 100/37/85 → 94/43/84 | 84% |
 | Stockfish 19 Full, 1.0M nodes, MultiPV 1 | -2.1 | 2.3 | -12.2 | 1.8% | 100/37/85 → 100/41/85 | 85% |
 
+## Experiment: one line plus a targeted second-best search (not adopted)
+
+Two lines per position (MultiPV 2) cost 2–3.6× the engine time of one line, and only "Great" (plus one Brilliant check) uses the second line. The experiment searched one line everywhere, then searched all the *other* legal moves only where the classifier would use the result. That cut engine time by about 40–60% on the test games, but it changes every evaluation (a one-line search is a different search), so it was validated first:
+
+| Measure | Two lines (Cherry default) | One line + targeted |
+|---|---|---|
+| Mean abs accuracy diff vs Lichess (lower is better) | 2.14 | 2.49 |
+| Players within 2 points of Lichess | 21 / 36 | 16 / 36 |
+| Mean eval diff vs Lichess per position | 1.83% | 1.92% |
+| I/M/B totals (Lichess 100/37/85) | 95/42/84 (off by 11) | 95/43/81 (off by 15) |
+| Players with the same number of blunders as Lichess | 25 / 36 | 23 / 36 |
+| Same best move as Lichess on moves Lichess flagged | 82% | 79% |
+| Mean abs diff vs Chess.com accuracy (25 games) | 7.76 | 7.95 |
+| Correlation with Chess.com accuracy | 0.713 | 0.685 |
+
+Most measures got slightly worse (a few improved), so Cherry keeps two lines for its final numbers. The speed-ups that shipped (a quick first pass, refining in viewing order, fewer engines on phones, idle engines covering slow ones, saved reviews) leave every final evaluation unchanged.
+
 ## Layer 2: Cherry’s engine vs Lichess (Stockfish 19 Lite, depth 16, MultiPV 2 (Cherry default))
 
 Cherry analyses each game itself (6 engines in parallel, hash cleared per position). Lichess’s numbers come from its own server analysis (full Stockfish network, 1,000,000 nodes per move for requested analysis).

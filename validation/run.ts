@@ -42,6 +42,8 @@ const POOL = Number(args.get('pool') ?? Math.max(1, Math.min(cpus().length - 1, 
 const ONLY = args.get('only')
 const CC_USER = args.get('chesscom-user')?.toLowerCase() ?? null
 const CC_GAMES = Number(args.get('chesscom-games') ?? 25)
+/** Analyse the rating-spread sample from sampleChessCom.ts instead of one player's archives. */
+const CC_SAMPLE = args.has('chesscom-sample')
 const LI_GAMES = Number(args.get('lichess-games') ?? 18)
 const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
 const MULTIPV = Number(args.get('multipv') ?? 2)
@@ -173,9 +175,14 @@ async function validateLichess(book: Awaited<ReturnType<typeof loadOpeningBook>>
 }
 
 async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>>) {
-  const files = readdirSync('validation/cache').filter((f) => /^cc-\d{4}-\d{2}\.json$/.test(f)).sort().reverse()
-  const all: ChessComGame[] = files.flatMap((f) => (JSON.parse(readFileSync(`validation/cache/${f}`, 'utf8')).games as ChessComGame[]).reverse())
-  const games = all.filter((g) => g.accuracies && g.rules === 'chess' && g.pgn).slice(0, CC_GAMES)
+  let games: ChessComGame[]
+  if (CC_SAMPLE) {
+    games = JSON.parse(readFileSync('validation/cache/cc-sample.json', 'utf8')) as ChessComGame[]
+  } else {
+    const files = readdirSync('validation/cache').filter((f) => /^cc-\d{4}-\d{2}\.json$/.test(f)).sort().reverse()
+    const all: ChessComGame[] = files.flatMap((f) => (JSON.parse(readFileSync(`validation/cache/${f}`, 'utf8')).games as ChessComGame[]).reverse())
+    games = all.filter((g) => g.accuracies && g.rules === 'chess' && g.pgn).slice(0, CC_GAMES)
+  }
   const engines = createNodeEnginePool(POOL, ENGINE === 'full' ? 'single' : 'lite-single')
   const results = []
   try {
@@ -184,8 +191,13 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
       const t0 = Date.now()
       const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, multiPv: MULTIPV })
       const review = buildReview(game, evals, book)
-      const userColor: Color | null =
-        g.white.username.toLowerCase() === CC_USER ? 'w' : g.black.username.toLowerCase() === CC_USER ? 'b' : null
+      const userColor: Color | null = !CC_USER
+        ? null
+        : g.white.username.toLowerCase() === CC_USER
+          ? 'w'
+          : g.black.username.toLowerCase() === CC_USER
+            ? 'b'
+            : null
       results.push({
         url: g.url,
         timeClass: g.time_class,
@@ -201,8 +213,9 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
             const ms = review.moves.filter((m) => m.move.color === side)
             const accs = ms.map((m) => m.accuracy)
             const worst = ms.reduce((a, b) => (b.accuracy < a.accuracy ? b : a), ms[0])
+            const mean = side === 'w' ? review.meanMoveAccuracy.white : review.meanMoveAccuracy.black
             acc[side] = {
-              mean: round1(accs.reduce((a, b) => a + b, 0) / accs.length),
+              mean: mean == null ? null : Math.round(mean * 100) / 100,
               harmonic: round1(harmonicMean(accs)),
               worst: worst ? `${worst.move.moveNumber}${side === 'w' ? '.' : '...'}${worst.move.san} (${worst.accuracy.toFixed(0)}%)` : null,
             }
@@ -233,7 +246,8 @@ async function main() {
   }
   if (ONLY !== 'lichess') {
     const chesscom = await validateChessCom(book)
-    writeFileSync(`validation/results/chesscom-${TAG}.json`, JSON.stringify({ meta, games: chesscom }, null, 1))
+    const name = CC_SAMPLE ? `chesscom-sample-${TAG}` : `chesscom-${TAG}`
+    writeFileSync(`validation/results/${name}.json`, JSON.stringify({ meta, games: chesscom }, null, 1))
   }
 }
 

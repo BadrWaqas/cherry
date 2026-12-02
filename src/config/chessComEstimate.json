@@ -1,0 +1,12 @@
+{
+  "$comment": "Placeholder until validation/fitChessCom.ts writes the fitted model. With no valid rating ranges the estimate is never shown.",
+  "model": "mean",
+  "formula": "a + b·mean",
+  "coefficients": [],
+  "minMoves": 10,
+  "ratingScale": "chess.com",
+  "validRatingRanges": [],
+  "calibratedWith": { "engine": "lite", "depth": 16, "multiPv": 2 },
+  "crossValidatedMae": null,
+  "fittedOn": { "games": 0, "players": 0, "date": "" }
+}

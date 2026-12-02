@@ -1,15 +1,19 @@
 import { CLASSIFICATIONS, CLASSIFICATION_LABEL } from '../../core/classify/types'
 import type { GameReview } from '../../core/review/buildReview'
 import { ClassIcon } from './ClassIcon'
+import type { EstimateResult } from '../../core/accuracy/chessComEstimate'
+import estimateConfig from '../../config/chessComEstimate.json'
 
 interface Props {
   review: GameReview
   onJump: (ply: number) => void
   siteAccuracy?: { white: number; black: number } | null
   siteName?: string
+  /** Chess.com-style estimates per player (shown only where the fit is trustworthy). */
+  estimates?: { white: EstimateResult; black: EstimateResult }
 }
 
-export function Summary({ review, onJump, siteAccuracy, siteName }: Props) {
+export function Summary({ review, onJump, siteAccuracy, siteName, estimates }: Props) {
   const { game, accuracy, counts, opening, keyMoments } = review
   const fmt = (a: number | null) => (a == null ? '—' : a.toFixed(1))
 
@@ -26,8 +30,14 @@ export function Summary({ review, onJump, siteAccuracy, siteName }: Props) {
         <tbody>
           <tr className="summary__accuracy">
             <th scope="row">Accuracy</th>
-            <td>{fmt(accuracy.white)}</td>
-            <td>{fmt(accuracy.black)}</td>
+            <td>
+              {fmt(accuracy.white)}
+              {estimates && <Estimate result={estimates.white} />}
+            </td>
+            <td>
+              {fmt(accuracy.black)}
+              {estimates && <Estimate result={estimates.black} />}
+            </td>
           </tr>
           {siteAccuracy && (
             <tr className="muted">
@@ -68,5 +78,23 @@ export function Summary({ review, onJump, siteAccuracy, siteName }: Props) {
         </div>
       )}
     </section>
+  )
+}
+
+const ESTIMATE_TOOLTIP =
+  `Approximate. Chess.com's own accuracy formula is private; this estimate is fitted on ` +
+  `${estimateConfig.fittedOn.games} reviewed Chess.com games from the average quality of each move ` +
+  `and the player's Chess.com rating. Typical error is about ±${estimateConfig.crossValidatedMae ?? '?'} points, ` +
+  `and it is only shown for ratings and engine settings where it was tested. ` +
+  `The large number is Cherry's accuracy (Lichess method).`
+
+/** Small "Chess.com-style estimate" under the main accuracy, with an explanatory tooltip. */
+function Estimate({ result }: { result: EstimateResult }) {
+  if (!result.ok) return null
+  return (
+    <span className="summary__estimate" title={ESTIMATE_TOOLTIP} tabIndex={0} aria-label={`Chess.com-style estimate ${Math.round(result.value)}. ${ESTIMATE_TOOLTIP}`}>
+      ≈{Math.round(result.value)}
+      <span className="summary__estimate-label">Chess.com-style estimate</span>
+    </span>
   )
 }

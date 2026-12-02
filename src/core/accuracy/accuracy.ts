@@ -18,6 +18,17 @@ export function moveAccuracy(winBefore: number, winAfter: number): number {
   return clamp(raw + 1, 0, 100) // +1 "uncertainty bonus (due to imperfect analysis)"
 }
 
+/**
+ * Plain average of a player's per-move accuracies (null for no moves).
+ * Unlike Lichess's game accuracy, one very bad move only moves it a little;
+ * Chess.com's accuracy tracks this closely, so the Chess.com-style estimate
+ * is built on it.
+ */
+export function meanMoveAccuracy(accuracies: readonly number[]): number | null {
+  if (accuracies.length === 0) return null
+  return accuracies.reduce((a, b) => a + b, 0) / accuracies.length
+}
+
 export interface GameAccuracy {
   white: number | null
   black: number | null

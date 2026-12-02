@@ -8,17 +8,22 @@ import { MoveInfo } from '../components/MoveInfo'
 import { MoveList } from '../components/MoveList'
 import { Summary } from '../components/Summary'
 import { useKeyboardNav } from '../hooks/useKeyboardNav'
+import type { Settings } from '../settings'
+import { chessComEstimate, type EstimateResult } from '../../core/accuracy/chessComEstimate'
+import type { Color } from '../../core/types'
 
 interface Props {
   review: GameReview
   summary: GameSummary
   engine: string
+  /** Settings the game was analysed with (the Chess.com-style estimate is calibrated for one setting). */
+  settings: Settings
   /** Player to orient the board towards (account imports). */
   username?: string
   onBack: () => void
 }
 
-export function ReviewScreen({ review, summary, engine, username, onBack }: Props) {
+export function ReviewScreen({ review, summary, engine, settings, username, onBack }: Props) {
   const { game, moves, whiteWin, evals } = review
   const last = moves.length
   const [ply, setPly] = useState(0)
@@ -38,6 +43,20 @@ export function ReviewScreen({ review, summary, engine, username, onBack }: Prop
     [last],
   )
   useKeyboardNav(nav)
+
+  const estimates = useMemo(() => {
+    // Ratings are on Chess.com's scale for Chess.com imports, or pasted Chess.com PGNs.
+    const ratingIsChessCom = summary.source === 'chesscom' || /chess\.com/i.test(game.headers.Site ?? '')
+    const forSide = (c: Color): EstimateResult =>
+      chessComEstimate({
+        meanMoveAccuracy: c === 'w' ? review.meanMoveAccuracy.white : review.meanMoveAccuracy.black,
+        moves: moves.filter((m) => m.move.color === c).length,
+        rating: c === 'w' ? summary.white.rating : summary.black.rating,
+        ratingIsChessCom,
+        engine: { strength: settings.strength, depth: settings.depth },
+      })
+    return { white: forSide('w'), black: forSide('b') }
+  }, [review, moves, summary, game.headers.Site, settings])
 
   const current = ply > 0 ? moves[ply - 1] : null
   const position = game.positions[ply]
@@ -93,6 +112,7 @@ export function ReviewScreen({ review, summary, engine, username, onBack }: Prop
             onJump={go}
             siteAccuracy={summary.siteAccuracy}
             siteName={summary.source === 'chesscom' ? 'Chess.com' : summary.source === 'lichess' ? 'Lichess' : undefined}
+            estimates={estimates}
           />
         </aside>
       </div>

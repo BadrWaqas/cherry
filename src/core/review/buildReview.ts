@@ -1,4 +1,4 @@
-import { gameAccuracy, moveAccuracy } from '../accuracy/accuracy'
+import { gameAccuracy, meanMoveAccuracy, moveAccuracy } from '../accuracy/accuracy'
 import { pvToSan, uciToSan } from '../chess/notation'
 import { classifyMove } from '../classify/classify'
 import { CLASSIFICATIONS, type Classification, type Judgment, type MoveFacts } from '../classify/types'
@@ -47,6 +47,8 @@ export interface GameReview {
   /** White win% for every position (index 0 = start), for the graph. */
   whiteWin: number[]
   accuracy: { white: number | null; black: number | null }
+  /** Plain average of each player's per-move accuracies (input to the Chess.com-style estimate). */
+  meanMoveAccuracy: { white: number | null; black: number | null }
   counts: Record<Color, ClassificationCounts>
   /** Lichess-equivalent judgment counts, for comparison with Lichess. */
   judgmentCounts: Record<Color, Record<Judgment, number>>
@@ -119,6 +121,10 @@ export function buildReview(game: ParsedGame, evals: PositionEvalInput[], book: 
       evals.map((e) => cappedCp(e.score)),
       game.positions[0].sideToMove,
     ),
+    meanMoveAccuracy: {
+      white: meanMoveAccuracy(moves.filter((m) => m.move.color === 'w').map((m) => m.accuracy)),
+      black: meanMoveAccuracy(moves.filter((m) => m.move.color === 'b').map((m) => m.accuracy)),
+    },
     counts,
     judgmentCounts,
     opening: book ? identifyOpening(game, book) : null,

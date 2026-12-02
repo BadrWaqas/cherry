@@ -1,0 +1,202 @@
+/**
+ * Fits Cherry's "Chess.com-style estimate" from the rating-spread sample.
+ *
+ *   npx tsx validation/fitChessCom.ts
+ *
+ * Input:  validation/results/chesscom-sample-lite-d16.json (from
+ *         `npm run validate -- --only chesscom --chesscom-sample`)
+ * Output: validation/results/chesscom-fit.json  (model comparison, per-band errors)
+ *         src/config/chessComEstimate.json      (the coefficients the app uses)
+ *
+ * Every candidate model is scored by leave-one-game-out cross-validation: each
+ * game is predicted by a fit that never saw it (both players removed together).
+ * The best model is kept, and the estimate is only enabled for rating bands
+ * where its cross-validated error holds up.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { ESTIMATE_MODELS } from '../src/core/accuracy/chessComEstimate'
+
+const INPUT = 'validation/results/chesscom-sample-lite-d16.json'
+const BANDS: [number, number][] = [
+  [600, 900],
+  [900, 1200],
+  [1200, 1500],
+  [1500, 1800],
+  [1800, 2100],
+  [2100, 2500],
+]
+/** A band is enabled only if its cross-validated error is this low... */
+const MAX_BAND_MAE = 5
+/** ...and it has at least this many player results. */
+const MIN_BAND_N = 30
+/** Players with fewer moves than this get no estimate (too noisy). */
+const MIN_MOVES = 10
+
+type Side = 'w' | 'b'
+interface SampleGame {
+  url: string
+  ratings: Record<Side, number | null>
+  plies: number
+  chesscom: Record<Side, number>
+  cherry: Record<Side, number | null>
+  moveStats: Record<Side, { mean: number | null; harmonic: number | null }>
+}
+interface Row {
+  game: number
+  rating: number
+  moves: number
+  cc: number
+  mean: number
+  lichess: number
+}
+
+// ---------- data ----------
+const run = JSON.parse(readFileSync(INPUT, 'utf8')) as { meta: Record<string, unknown>; games: SampleGame[] }
+const rows: Row[] = []
+run.games.forEach((g, gi) => {
+  for (const s of ['w', 'b'] as Side[]) {
+    const moves = s === 'w' ? Math.ceil(g.plies / 2) : Math.floor(g.plies / 2)
+    const rating = g.ratings[s]
+    const mean = g.moveStats[s].mean
+    if (rating == null || mean == null || g.cherry[s] == null || moves < MIN_MOVES) continue
+    rows.push({ game: gi, rating, moves, cc: g.chesscom[s], mean, lichess: g.cherry[s]! })
+  }
+})
+
+// ---------- models ----------
+// The candidate models come from the app's own code, so features can never drift apart.
+interface Model {
+  id: string
+  description: string
+  features: (r: Row) => number[]
+}
+const MODELS: Model[] = ESTIMATE_MODELS.map((m) => ({
+  id: m.id,
+  description: m.description,
+  features: (r: Row) => m.features({ mean: r.mean, rating: r.rating }),
+}))
+
+/** Ordinary least squares via the normal equations (tiny systems, small ridge for stability). */
+function fit(xs: number[][], ys: number[]): number[] {
+  const k = xs[0].length
+  const A = Array.from({ length: k }, () => new Array(k + 1).fill(0))
+  xs.forEach((x, n) => {
+    for (let i = 0; i < k; i++) {
+      for (let j = 0; j < k; j++) A[i][j] += x[i] * x[j]
+      A[i][k] += x[i] * ys[n]
+    }
+  })
+  for (let i = 1; i < k; i++) A[i][i] += 1e-6
+  for (let c = 0; c < k; c++) {
+    let p = c
+    for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r
+    ;[A[c], A[p]] = [A[p], A[c]]
+    for (let r = 0; r < k; r++) {
+      if (r === c) continue
+      const f = A[r][c] / A[c][c]
+      for (let j = c; j <= k; j++) A[r][j] -= f * A[c][j]
+    }
+  }
+  return A.map((row, i) => row[k] / row[i])
+}
+const predict = (coef: number[], x: number[]) => Math.max(0, Math.min(100, x.reduce((t, v, i) => t + v * coef[i], 0)))
+
+/** Leave-one-game-out predictions for every row. */
+function crossValidate(model: Model): number[] {
+  const preds = new Array(rows.length).fill(0)
+  const games = [...new Set(rows.map((r) => r.game))]
+  for (const g of games) {
+    const train = rows.filter((r) => r.game !== g)
+    const coef = fit(train.map(model.features), train.map((r) => r.cc))
+    rows.forEach((r, i) => {
+      if (r.game === g) preds[i] = predict(coef, model.features(r))
+    })
+  }
+  return preds
+}
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
+const stats = (pred: number[], idx: number[]) => {
+  const err = idx.map((i) => pred[i] - rows[i].cc)
+  return {
+    n: idx.length,
+    mae: idx.length ? mean(err.map(Math.abs)) : NaN,
+    bias: idx.length ? mean(err) : NaN,
+    within5: idx.length ? err.filter((e) => Math.abs(e) <= 5).length / idx.length : NaN,
+  }
+}
+const all = rows.map((_, i) => i)
+const inBand = ([lo, hi]: [number, number]) => all.filter((i) => rows[i].rating >= lo && rows[i].rating < hi)
+
+const comparison = MODELS.map((m) => {
+  const preds = crossValidate(m)
+  return { model: m, preds, overall: stats(preds, all) }
+})
+comparison.sort((a, b) => a.overall.mae - b.overall.mae)
+const best = comparison[0]
+const lichessPreds = rows.map((r) => r.lichess)
+
+const bands = BANDS.map((band) => {
+  const idx = inBand(band)
+  const est = stats(best.preds, idx)
+  const lichess = stats(lichessPreds, idx)
+  return {
+    band,
+    estimate: est,
+    lichessMethod: lichess,
+    enabled: est.n >= MIN_BAND_N && est.mae <= MAX_BAND_MAE,
+  }
+})
+
+// Final coefficients: fit the chosen model on everything.
+const coef = fit(rows.map(best.model.features), rows.map((r) => r.cc))
+const enabledRanges = bands.filter((b) => b.enabled).map((b) => b.band)
+
+const round = (x: number, d = 3) => Math.round(x * 10 ** d) / 10 ** d
+const config = {
+  $comment:
+    'Generated by validation/fitChessCom.ts. Estimates Chess.com accuracy from the plain average of Cherry move accuracies and the player’s Chess.com rating. Only valid for the engine settings and rating ranges listed here; see validation/REPORT.md.',
+  model: best.model.id,
+  formula: best.model.description,
+  featureScaling: 'mean = (average move accuracy − 80) / 10; rating = (Chess.com rating − 1500) / 1000',
+  coefficients: coef.map((c) => round(c, 5)),
+  minMoves: MIN_MOVES,
+  ratingScale: 'chess.com',
+  validRatingRanges: enabledRanges,
+  calibratedWith: { engine: (run.meta.engine as string) ?? 'lite', depth: (run.meta.depth as number) ?? 16, multiPv: (run.meta.multiPv as number) ?? 2 },
+  crossValidatedMae: round(best.overall.mae, 2),
+  fittedOn: { games: new Set(rows.map((r) => r.game)).size, players: rows.length, date: new Date().toISOString().slice(0, 10) },
+}
+mkdirSync('src/config', { recursive: true })
+writeFileSync('src/config/chessComEstimate.json', JSON.stringify(config, null, 2) + '\n')
+
+writeFileSync(
+  'validation/results/chesscom-fit.json',
+  JSON.stringify(
+    {
+      input: INPUT,
+      rows: rows.length,
+      games: config.fittedOn.games,
+      rules: { minMoves: MIN_MOVES, maxBandMae: MAX_BAND_MAE, minBandN: MIN_BAND_N },
+      models: comparison.map((c) => ({ id: c.model.id, formula: c.model.description, ...roundStats(c.overall) })),
+      chosen: best.model.id,
+      bands: bands.map((b) => ({ band: b.band, enabled: b.enabled, estimate: roundStats(b.estimate), lichessMethod: roundStats(b.lichessMethod) })),
+      outsideBands: roundStats(stats(best.preds, all.filter((i) => rows[i].rating < 600 || rows[i].rating >= 2500))),
+      coefficients: config.coefficients,
+    },
+    null,
+    1,
+  ),
+)
+
+function roundStats(s: ReturnType<typeof stats>) {
+  return { n: s.n, mae: round(s.mae, 2), bias: round(s.bias, 2), within5: round(s.within5, 3) }
+}
+
+console.log(`${rows.length} player results from ${config.fittedOn.games} games`)
+for (const c of comparison) console.log(`  ${c.model.id.padEnd(32)} LOO MAE ${c.overall.mae.toFixed(2)}  within 5: ${(c.overall.within5 * 100).toFixed(0)}%`)
+console.log(`chosen: ${best.model.id}`)
+for (const b of bands)
+  console.log(
+    `  ${b.band.join('-').padEnd(10)} n=${String(b.estimate.n).padStart(3)}  estimate MAE ${b.estimate.mae.toFixed(2)} (bias ${b.estimate.bias.toFixed(1)})  lichess-method MAE ${b.lichessMethod.mae.toFixed(2)}  ${b.enabled ? 'ENABLED' : 'off'}`,
+  )

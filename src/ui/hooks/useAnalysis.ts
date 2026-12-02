@@ -12,7 +12,7 @@ export type AnalysisState =
   | { status: 'idle' }
   | { status: 'loading-engine'; engine: string; percent: number | null }
   | { status: 'running'; engine: string; done: number; total: number }
-  | { status: 'done'; review: GameReview; engine: string }
+  | { status: 'done'; review: GameReview; engine: string; settings: Settings }
   | { status: 'error'; message: string }
 
 /** Keeps the engine pool alive between games; replaced when the settings change. */
@@ -55,7 +55,7 @@ export function useAnalysis() {
         onProgress: (done, total) => setState({ status: 'running', engine: choice.label, done, total }),
       })
       const review = buildReview(game, evals, await bookPromise)
-      if (!ctrl.signal.aborted) setState({ status: 'done', review, engine: choice.label })
+      if (!ctrl.signal.aborted) setState({ status: 'done', review, engine: choice.label, settings })
     } catch (err) {
       if ((err as Error).name === 'AbortError') {
         // Engines may still be finishing a search; start clean next time.

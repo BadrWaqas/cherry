@@ -29,6 +29,7 @@ export default function App() {
         review={state.review}
         summary={selected.game}
         engine={state.engine}
+        settings={state.settings}
         username={selected.username}
         onBack={() => {
           reset()

@@ -103,6 +103,16 @@ describe('parseGame', () => {
     ).toThrow(PgnError)
   })
 
+  it('rejects impossible start positions that would crash the engine', () => {
+    // Black is in check from the queen on f6 but it is White to move.
+    expect(() => parseGame('[SetUp "1"]\n[FEN "7k/8/5QK1/8/8/8/8/8 w - - 0 1"]\n\n1. Kh6 *')).toThrow(
+      /not to move is in check/,
+    )
+    expect(() => parseGame('[SetUp "1"]\n[FEN "P6k/8/8/8/8/8/8/K7 w - - 0 1"]\n\n1. Kb2 *')).toThrow(
+      PgnError, // chess.js or our own check, either way a clear error
+    )
+  })
+
   it('accepts Lichess "From Position" games', () => {
     const g = parseGame('[Variant "From Position"]\n[FEN "4k3/8/8/8/8/8/8/R3K3 w Q - 0 1"]\n[SetUp "1"]\n\n1. O-O-O Kf7 *')
     expect(g.moves[0].uci).toBe('e1c1')

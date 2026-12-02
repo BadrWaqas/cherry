@@ -64,6 +64,7 @@ export function parseGame(pgn: string): ParsedGame {
   }
 
   const startFen = headers.FEN ?? DEFAULT_POSITION
+  assertPlayablePosition(startFen)
   const verbose = loader.history({ verbose: true })
   if (verbose.length === 0) throw new PgnError('This PGN has no moves to review.')
 
@@ -105,6 +106,34 @@ export function parseGame(pgn: string): ParsedGame {
     result: headers.Result ?? '*',
     white: headers.White ?? 'White',
     black: headers.Black ?? 'Black',
+  }
+}
+
+/**
+ * chess.js accepts some impossible positions that crash Stockfish (e.g. the
+ * side that just moved is still in check). Reject those up front.
+ */
+export function assertPlayablePosition(fen: string): void {
+  const [placement, turn] = fen.split(' ')
+  const count = (ch: string) => placement.split('').filter((c) => c === ch).length
+  if (count('K') !== 1 || count('k') !== 1) {
+    throw new PgnError('The starting position must have exactly one king per side.')
+  }
+  const ranks = placement.split('/')
+  if (/[pP]/.test(ranks[0] ?? '') || /[pP]/.test(ranks[7] ?? '')) {
+    throw new PgnError('The starting position has a pawn on the first or last rank.')
+  }
+  const flipped = fen.split(' ')
+  flipped[1] = turn === 'w' ? 'b' : 'w'
+  flipped[3] = '-'
+  let opponentInCheck = false
+  try {
+    opponentInCheck = new Chess(flipped.join(' '), { skipValidation: true }).inCheck()
+  } catch {
+    /* ignore: chess.js already validated the real FEN */
+  }
+  if (opponentInCheck) {
+    throw new PgnError('The starting position is impossible: the side not to move is in check.')
   }
 }
 

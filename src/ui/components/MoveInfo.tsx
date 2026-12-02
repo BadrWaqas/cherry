@@ -42,6 +42,9 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
           </li>
         )}
       </ul>
+      {move.provisional && classification !== 'book' && (
+        <p className="move-info__provisional muted">Quick estimate: the full analysis of this move is still running.</p>
+      )}
       {move.bestLineSan.length > 0 && !facts.playedIsBest && classification !== 'book' && (
         <p className="move-info__line muted">Engine line: {move.bestLineSan.slice(0, 6).join(' ')}</p>
       )}

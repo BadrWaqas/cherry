@@ -14,11 +14,12 @@ interface Props {
 }
 
 export function Summary({ review, onJump, siteAccuracy, siteName, estimates }: Props) {
-  const { game, accuracy, counts, opening, keyMoments } = review
-  const fmt = (a: number | null) => (a == null ? '—' : a.toFixed(1))
+  const { game, accuracy, counts, opening, keyMoments, provisional } = review
+  // While the final pass runs, accuracy is a rough whole number marked with ~.
+  const fmt = (a: number | null) => (a == null ? '—' : provisional ? `~${Math.round(a)}` : a.toFixed(1))
 
   return (
-    <section className="summary" aria-label="Game summary">
+    <section className={`summary${provisional ? ' is-provisional' : ''}`} aria-label="Game summary">
       <table className="summary__table">
         <thead>
           <tr>

@@ -25,6 +25,8 @@ export interface AnalyseRequest {
   /** Search this many nodes instead of to a fixed depth (Lichess uses ~1,000,000). */
   nodes?: number
   multiPv: number
+  /** Only consider these root moves (UCI `searchmoves`), e.g. to find the best of the other moves. */
+  searchMoves?: readonly string[]
 }
 
 /** Anything that can evaluate a chess position (browser worker, Node, or a test fake). */

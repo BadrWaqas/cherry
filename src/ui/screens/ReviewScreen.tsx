@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GameReview } from '../../core/review/buildReview'
 import type { GameSummary } from '../../sources/types'
 import { Board } from '../components/Board'
@@ -18,12 +18,17 @@ interface Props {
   engine: string
   /** Settings the game was analysed with (the Chess.com-style estimate is calibrated for one setting). */
   settings: Settings
+  /** Final analysis still running: the review shows quick-pass results where it hasn't finished. */
+  refining?: { done: number; total: number } | null
+  refineError?: string
+  /** Called with the ply being looked at, so it can be analysed next. */
+  onFocus?: (ply: number) => void
   /** Player to orient the board towards (account imports). */
   username?: string
   onBack: () => void
 }
 
-export function ReviewScreen({ review, summary, engine, settings, username, onBack }: Props) {
+export function ReviewScreen({ review, summary, engine, settings, refining, refineError, onFocus, username, onBack }: Props) {
   const { game, moves, whiteWin, evals } = review
   const last = moves.length
   const [ply, setPly] = useState(0)
@@ -43,8 +48,13 @@ export function ReviewScreen({ review, summary, engine, settings, username, onBa
     [last],
   )
   useKeyboardNav(nav)
+  const isRefining = refining != null
+  useEffect(() => {
+    if (isRefining && ply > 0) onFocus?.(ply)
+  }, [ply, isRefining, onFocus])
 
   const estimates = useMemo(() => {
+    if (review.provisional) return undefined // only for final numbers
     // Ratings are on Chess.com's scale for Chess.com imports, or pasted Chess.com PGNs.
     const ratingIsChessCom = summary.source === 'chesscom' || /chess\.com/i.test(game.headers.Site ?? '')
     const forSide = (c: Color): EstimateResult =>
@@ -72,6 +82,21 @@ export function ReviewScreen({ review, summary, engine, settings, username, onBa
           {engine} · depth {review.depth}
         </span>
       </header>
+      {refining && (
+        <div className="review__refining" role="status">
+          <span className="review__refining-dot" aria-hidden="true" />
+          <span className="review__refining-text">
+            Quick review. Refining at depth {settings.depth}: {refining.done} of {refining.total} positions. Moves marked{' '}
+            <span className="provisional-mark">~</span> may still change.
+          </span>
+          <progress max={refining.total} value={refining.done} aria-label="Refining progress" />
+        </div>
+      )}
+      {refineError && (
+        <p className="review__refining review__refining--error" role="alert">
+          Couldn’t finish the full analysis ({refineError}). These are the quick results.
+        </p>
+      )}
 
       <div className="review__layout">
         <div className="review__board-area">

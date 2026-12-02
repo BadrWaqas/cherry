@@ -31,12 +31,17 @@ export function MoveList({ moves, ply, onSelect }: Props) {
     m ? (
       <button
         ref={m.ply === ply ? activeRef : undefined}
-        className={`move-list__move ${m.ply === ply ? 'is-active' : ''}`}
+        className={`move-list__move ${m.ply === ply ? 'is-active' : ''} ${m.provisional ? 'is-provisional' : ''}`}
         onClick={() => onSelect(m.ply)}
         aria-current={m.ply === ply ? 'true' : undefined}
       >
         <ClassIcon type={m.classification} />
         <span>{m.move.san}</span>
+        {m.provisional && (
+          <span className="provisional-mark" title="Quick estimate, still being refined" aria-label="(quick estimate)">
+            ~
+          </span>
+        )}
       </button>
     ) : (
       <span className="move-list__empty">{'…'}</span>

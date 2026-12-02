@@ -2,17 +2,32 @@ import { useCallback, useRef, useState } from 'react'
 import { parseGame } from '../../core/chess/pgn'
 import { loadOpeningBook } from '../../core/openings/book'
 import { buildReview, type GameReview } from '../../core/review/buildReview'
-import { analyzeGame } from '../../engine/analyzeGame'
+import { finalPassOrder, progressiveReview } from '../../core/review/progressive'
+import { analyzeGame, QUICK_DEPTH, startAnalysis, type PositionEval } from '../../engine/analyzeGame'
 import { chooseEngine, createEnginePool, prepareEngine, type EngineChoice } from '../../engine/browserEngine'
 import type { Engine } from '../../engine/types'
 import type { GameSummary } from '../../sources/types'
+import { browserStore, loadSavedEvals, saveEvals } from '../reviewCache'
 import type { Settings } from '../settings'
+
+/** Rebuild the live review at most this often while the final pass runs. */
+const LIVE_UPDATE_MS = 400
 
 export type AnalysisState =
   | { status: 'idle' }
   | { status: 'loading-engine'; engine: string; percent: number | null }
   | { status: 'running'; engine: string; done: number; total: number }
-  | { status: 'done'; review: GameReview; engine: string; settings: Settings }
+  | {
+      status: 'done'
+      review: GameReview
+      engine: string
+      settings: Settings
+      /** Final pass still running (the review is provisional), or null when finished. */
+      refining: { done: number; total: number } | null
+      /** The final pass failed; the quick results are still shown. */
+      refineError?: string
+      fromCache?: boolean
+    }
   | { status: 'error'; message: string }
 
 /** Keeps the engine pool alive between games; replaced when the settings change. */
@@ -31,49 +46,133 @@ function dropEngines(): void {
   cached = null
 }
 
+/**
+ * Starts the engines and loads the opening book while the user is still
+ * picking a game, so neither delays the review. Lite engine only: the full
+ * network is a 99 MB download that should only start when asked for.
+ */
+export async function warmUp(settings: Settings): Promise<void> {
+  void loadOpeningBook().catch(() => null)
+  const choice = chooseEngine(settings.strength)
+  if (choice.wasmUrl) return
+  try {
+    const url = await prepareEngine(choice, () => {})
+    await Promise.all(getEngines(choice, url).map((e) => e.init()))
+  } catch {
+    dropEngines() // the real start will report the problem
+  }
+}
+
+/** Deletes every saved review. */
+export function clearSavedReviews(): Promise<void> {
+  return browserStore().clear()
+}
+
 export function useAnalysis() {
   const [state, setState] = useState<AnalysisState>({ status: 'idle' })
   const abortRef = useRef<AbortController | null>(null)
+  const focusRef = useRef<((ply: number) => void) | null>(null)
 
   const start = useCallback(async (summary: GameSummary, settings: Settings) => {
     abortRef.current?.abort()
     const ctrl = new AbortController()
     abortRef.current = ctrl
+    focusRef.current = null
+    const current = () => abortRef.current === ctrl && !ctrl.signal.aborted
+    const set = (s: AnalysisState) => {
+      if (current()) setState(s)
+    }
+    let shownQuick = false
+    let label = ''
     try {
       const game = parseGame(summary.pgn)
       const choice = chooseEngine(settings.strength)
+      label = choice.label
       const bookPromise = loadOpeningBook().catch(() => null)
+      const store = browserStore()
 
-      setState({ status: 'loading-engine', engine: choice.label, percent: null })
-      const scriptUrl = await prepareEngine(choice, (percent) =>
-        setState({ status: 'loading-engine', engine: choice.label, percent }),
-      )
-      const evals = await analyzeGame(game, getEngines(choice, scriptUrl), {
+      const saved = await loadSavedEvals(store, game, settings)
+      if (saved) {
+        set({ status: 'done', review: buildReview(game, saved, await bookPromise), engine: label, settings, refining: null, fromCache: true })
+        return
+      }
+
+      set({ status: 'loading-engine', engine: label, percent: null })
+      const scriptUrl = await prepareEngine(choice, (percent) => set({ status: 'loading-engine', engine: label, percent }))
+      const engines = getEngines(choice, scriptUrl)
+      const total = game.positions.length
+
+      // 1. Quick pass: a complete but rougher review within a couple of seconds.
+      let quick: GameReview | null = null
+      const book = await bookPromise
+      if (settings.depth > QUICK_DEPTH) {
+        const quickEvals = await analyzeGame(game, engines, {
+          depth: QUICK_DEPTH,
+          secondLine: 'none',
+          signal: ctrl.signal,
+          onProgress: (done) => set({ status: 'running', engine: label, done, total }),
+        })
+        quick = buildReview(game, quickEvals, book)
+        set({ status: 'done', review: progressiveReview(game, quick, [], book), engine: label, settings, refining: { done: 0, total } })
+        shownQuick = true
+      }
+
+      // 2. Final pass at the chosen depth, replacing the quick results as it goes.
+      const finals: (PositionEval | undefined)[] = new Array(total)
+      let finished = 0
+      let timer: ReturnType<typeof setTimeout> | null = null
+      let lastUpdate = 0
+      const publish = () => {
+        timer = null
+        lastUpdate = Date.now()
+        if (quick) {
+          set({ status: 'done', review: progressiveReview(game, quick, finals, book), engine: label, settings, refining: { done: finished, total } })
+        }
+      }
+      const run = startAnalysis(game, engines, {
         depth: settings.depth,
-        multiPv: 2,
+        secondLine: 'multipv', // the validated setting: final numbers are exactly as before
+        hedge: true,
+        order: quick ? finalPassOrder(quick) : undefined,
         signal: ctrl.signal,
-        onProgress: (done, total) => setState({ status: 'running', engine: choice.label, done, total }),
+        onPosition: (e) => {
+          finals[e.index] = e
+          finished++
+          if (!quick) set({ status: 'running', engine: label, done: finished, total })
+          else timer ??= setTimeout(publish, Math.max(0, LIVE_UPDATE_MS - (Date.now() - lastUpdate)))
+        },
       })
-      const review = buildReview(game, evals, await bookPromise)
-      if (!ctrl.signal.aborted) setState({ status: 'done', review, engine: choice.label, settings })
+      // The move being looked at, and the next few, go to the front of the queue.
+      focusRef.current = (ply) => run.prioritize([ply - 1, ply, ply + 1, ply + 2].filter((i) => i >= 0 && i < total))
+      const evals = await run.done.finally(() => timer != null && clearTimeout(timer))
+      set({ status: 'done', review: buildReview(game, evals, book), engine: label, settings, refining: null })
+      void saveEvals(store, game, settings, evals)
     } catch (err) {
+      if (!current()) return // cancelled or replaced by another game
       if ((err as Error).name === 'AbortError') {
-        // Engines may still be finishing a search; start clean next time.
-        dropEngines()
         setState({ status: 'idle' })
         return
       }
       dropEngines() // a crashed or half-loaded engine can't be trusted for the next game
-      setState({ status: 'error', message: (err as Error).message || 'Analysis failed.' })
+      const message = (err as Error).message || 'Analysis failed.'
+      if (shownQuick) {
+        setState((s) => (s.status === 'done' ? { ...s, refining: null, refineError: message } : { status: 'error', message }))
+      } else {
+        setState({ status: 'error', message })
+      }
+    } finally {
+      if (abortRef.current === ctrl) focusRef.current = null
     }
   }, [])
 
   const cancel = useCallback(() => {
     abortRef.current?.abort()
+    abortRef.current = null
     setState({ status: 'idle' })
   }, [])
 
-  const reset = useCallback(() => setState({ status: 'idle' }), [])
+  /** The user moved to this ply: analyse it (and what follows) next. */
+  const focus = useCallback((ply: number) => focusRef.current?.(ply), [])
 
-  return { state, start, cancel, reset }
+  return { state, start, cancel, reset: cancel, focus }
 }

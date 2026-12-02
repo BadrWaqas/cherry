@@ -121,7 +121,7 @@ describe('analyzeGame with real Stockfish (Node)', () => {
 
   it('handles promotion, en passant and castling in the move history', async () => {
     const game = parseGame('1. e4 Nf6 2. e5 d5 3. exd6 Qxd6 4. Nf3 Bg4 5. Be2 Nc6 6. O-O O-O-O *')
-    const evals = await analyzeGame(game, engine, { depth: 8, multiPv: 1 })
+    const evals = await analyzeGame(game, engine, { depth: 8, secondLine: 'none' })
     expect(evals).toHaveLength(game.positions.length)
     expect(evals.every((e) => e.lines.length === 1 && e.bestMove)).toBe(true)
   }, 60_000)

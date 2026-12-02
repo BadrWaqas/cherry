@@ -129,6 +129,22 @@ export function classifyMove(input: ClassifyInput): ClassifyResult {
   return result('good')
 }
 
+/**
+ * Whether classifyMove can use the second-best line for this move, so the
+ * engine only searches for it where it matters. It must cover every use of
+ * `secondBest` in classifyMove:
+ * - "Great" needs the played move to be the engine's best move;
+ * - Brilliant's "already winning" check only matters for a sacrifice made
+ *   from an already crushing position.
+ * Everywhere else the classification is the same with or without it (tested).
+ */
+export function needsSecondBest(move: GameMove, before: Score, bestMove: string | null): boolean {
+  if (bestMove != null && bestMove === move.uci) return true
+  if (judgmentWin(before, move.color) < BRILLIANT.alreadyWinning) return false
+  const sacrifice = detectSacrifice(move.fenBefore, move.fenAfter, move)
+  return sacrifice != null && sacrifice.amount >= BRILLIANT.minSacrifice
+}
+
 /** Both the best and second-best moves keep a crushing position: nothing needed finding. */
 function alreadyWinning(before: Score, secondBest: Score | null, c: Color): boolean {
   if (!secondBest) return false

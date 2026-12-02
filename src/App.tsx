@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { GameSummary } from './sources/types'
-import { useAnalysis } from './ui/hooks/useAnalysis'
+import { useAnalysis, warmUp } from './ui/hooks/useAnalysis'
 import { AnalyzingScreen } from './ui/screens/AnalyzingScreen'
 import { ImportScreen } from './ui/screens/ImportScreen'
 import { ReviewScreen } from './ui/screens/ReviewScreen'
@@ -10,7 +10,12 @@ import './ui/styles/app.css'
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [selected, setSelected] = useState<{ game: GameSummary; username?: string } | null>(null)
-  const { state, start, cancel, reset } = useAnalysis()
+  const { state, start, cancel, reset, focus } = useAnalysis()
+
+  // Start the engines while the user picks a game.
+  useEffect(() => {
+    void warmUp(settings)
+  }, [settings.strength]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateSettings = (s: Settings) => {
     setSettings(s)
@@ -30,6 +35,9 @@ export default function App() {
         summary={selected.game}
         engine={state.engine}
         settings={state.settings}
+        refining={state.refining}
+        refineError={state.refineError}
+        onFocus={focus}
         username={selected.username}
         onBack={() => {
           reset()

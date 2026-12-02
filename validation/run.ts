@@ -1,7 +1,8 @@
 /**
  * Validates Cherry against Lichess's own analysis and Chess.com's accuracy.
  *
- *   npm run validate -- [--engine lite|full] [--depth 16] [--pool 6] [--only lichess|chesscom]
+ *   npm run validate -- [--engine lite|full] [--depth 16] [--second-line targeted|multipv|none]
+ *                       [--pool 6] [--only lichess|chesscom] [--chesscom-sample]
  *                       [--chesscom-user name] [--chesscom-games 25] [--lichess-games 18]
  *
  * Layer 1 (formula check): Lichess's own per-move evals → Cherry's win%,
@@ -26,7 +27,7 @@ import { winPercent } from '../src/core/eval/winPercent'
 import { loadOpeningBook } from '../src/core/openings/book'
 import { buildReview, type GameReview } from '../src/core/review/buildReview'
 import type { Color } from '../src/core/types'
-import { analyzeGame } from '../src/engine/analyzeGame'
+import { analyzeGame, type SecondLine } from '../src/engine/analyzeGame'
 import type { LichessGame } from '../src/sources/lichess'
 import { lichessScores, lichessScoresOrNull } from './lichessData'
 import type { ChessComGame } from '../src/sources/chesscom'
@@ -46,8 +47,10 @@ const CC_GAMES = Number(args.get('chesscom-games') ?? 25)
 const CC_SAMPLE = args.has('chesscom-sample')
 const LI_GAMES = Number(args.get('lichess-games') ?? 18)
 const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
-const MULTIPV = Number(args.get('multipv') ?? 2)
-const TAG = `${ENGINE}-${NODES ? `n${NODES}` : `d${DEPTH}`}${MULTIPV === 2 ? '' : `-mpv${MULTIPV}`}`
+/** How the second-best move is found: multipv (two lines everywhere, Cherry's default), targeted (experiment) or none. */
+const SECOND_LINE = (args.get('second-line') ?? (args.get('multipv') === '1' ? 'none' : 'multipv')) as SecondLine
+const MULTIPV = SECOND_LINE === 'multipv' ? 2 : 1
+const TAG = `${ENGINE}-${NODES ? `n${NODES}` : `d${DEPTH}`}${{ multipv: '', targeted: '-targeted', none: '-mpv1' }[SECOND_LINE]}`
 
 type JudgmentCounts = Record<Judgment, number>
 const zero = (): JudgmentCounts => ({ inaccuracy: 0, mistake: 0, blunder: 0 })
@@ -118,7 +121,7 @@ async function validateLichess(book: Awaited<ReturnType<typeof loadOpeningBook>>
 
       // Layer 2: Cherry's own engine.
       const t0 = Date.now()
-      const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, multiPv: MULTIPV })
+      const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, secondLine: SECOND_LINE })
       const review: GameReview = buildReview(game, evals, book)
       const ours = evals.slice(1).map((e) => e.score)
       const bestAgree = game.moves.filter((_m, i) => g.analysis?.[i]?.best).map((m, i) => ({ m, i }))
@@ -206,7 +209,7 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
     for (const [n, g] of games.entries()) {
       const game = parseGame(g.pgn!)
       const t0 = Date.now()
-      const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, multiPv: MULTIPV })
+      const evals = await analyzeGame(game, engines, { depth: DEPTH, nodes: NODES, secondLine: SECOND_LINE })
       const review = buildReview(game, evals, book)
       const group = CC_SAMPLE ? groupOf(n) : null
       const userColor: Color | null = !CC_USER
@@ -257,8 +260,8 @@ async function validateChessCom(book: Awaited<ReturnType<typeof loadOpeningBook>
 async function main() {
   mkdirSync('validation/results', { recursive: true })
   const book = await loadOpeningBook()
-  const meta = { engine: ENGINE, depth: DEPTH, nodes: NODES ?? null, pool: POOL, multiPv: MULTIPV, date: new Date().toISOString().slice(0, 10) }
-  console.log(`Validating with Stockfish 19 ${ENGINE}, ${NODES ? `${NODES} nodes` : `depth ${DEPTH}`}, MultiPV ${MULTIPV}, ${POOL} engines in parallel`)
+  const meta = { engine: ENGINE, depth: DEPTH, nodes: NODES ?? null, pool: POOL, multiPv: MULTIPV, secondLine: SECOND_LINE, date: new Date().toISOString().slice(0, 10) }
+  console.log(`Validating with Stockfish 19 ${ENGINE}, ${NODES ? `${NODES} nodes` : `depth ${DEPTH}`}, second line ${SECOND_LINE}, ${POOL} engines in parallel`)
   if (ONLY !== 'chesscom') {
     const lichess = await validateLichess(book)
     writeFileSync(`validation/results/lichess-${TAG}.json`, JSON.stringify({ meta, games: lichess }, null, 1))

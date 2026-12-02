@@ -1,4 +1,4 @@
-import type { EngineStrength } from '../engine/browserEngine'
+import type { EngineStrength } from '../engine/engineCount'
 
 export interface Settings {
   depth: number

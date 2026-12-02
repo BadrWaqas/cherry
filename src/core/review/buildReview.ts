@@ -36,6 +36,8 @@ export interface MoveReview {
   bestLineSan: string[]
   isBook: boolean
   facts: MoveFacts
+  /** Still based on the quick first pass; the final analysis of this move hasn't finished. */
+  provisional?: boolean
 }
 
 export type ClassificationCounts = Record<Classification, number>
@@ -55,6 +57,8 @@ export interface GameReview {
   opening: Opening | null
   keyMoments: KeyMoment[]
   depth: number
+  /** Some numbers are still from the quick first pass (see core/review/progressive). */
+  provisional?: boolean
 }
 
 export function emptyCounts(): ClassificationCounts {
@@ -102,15 +106,7 @@ export function buildReview(game: ParsedGame, evals: PositionEvalInput[], book: 
     })
   })
 
-  const counts = { w: emptyCounts(), b: emptyCounts() }
-  const judgmentCounts = {
-    w: { inaccuracy: 0, mistake: 0, blunder: 0 },
-    b: { inaccuracy: 0, mistake: 0, blunder: 0 },
-  }
-  for (const m of moves) {
-    counts[m.move.color][m.classification]++
-    if (m.judgment) judgmentCounts[m.move.color][m.judgment]++
-  }
+  const { counts, judgmentCounts } = countMoves(moves)
 
   return {
     game,
@@ -131,4 +127,18 @@ export function buildReview(game: ParsedGame, evals: PositionEvalInput[], book: 
     keyMoments: findKeyMoments(moves),
     depth: Math.max(0, ...evals.map((e) => e.depth)),
   }
+}
+
+/** Classification and Lichess-judgment counts per side. */
+export function countMoves(moves: readonly MoveReview[]): Pick<GameReview, 'counts' | 'judgmentCounts'> {
+  const counts = { w: emptyCounts(), b: emptyCounts() }
+  const judgmentCounts = {
+    w: { inaccuracy: 0, mistake: 0, blunder: 0 },
+    b: { inaccuracy: 0, mistake: 0, blunder: 0 },
+  }
+  for (const m of moves) {
+    counts[m.move.color][m.classification]++
+    if (m.judgment) judgmentCounts[m.move.color][m.judgment]++
+  }
+  return { counts, judgmentCounts }
 }

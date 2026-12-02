@@ -1,7 +1,11 @@
+import { engineCount, isMobileDevice } from './engineCount'
 import { UciEngine } from './uciEngine'
 import type { Engine, UciTransport } from './types'
 
-export type EngineStrength = 'lite' | 'full'
+import type { EngineStrength } from './engineCount'
+
+export type { EngineStrength }
+export { isMobileDevice }
 
 /**
  * The full network is ~99 MB, too large to deploy with the site, so its .wasm
@@ -35,10 +39,7 @@ export interface EngineChoice {
 const FULL_WASM_BYTES = 99_169_054
 
 export function chooseEngine(strength: EngineStrength): EngineChoice {
-  const cores = navigator.hardwareConcurrency || 2
-  // Leave a core for the page. The full network uses ~100 MB per engine, so cap it lower.
-  const maxWorkers = strength === 'lite' ? 6 : 2
-  const workers = Math.max(1, Math.min(cores - 1, maxWorkers))
+  const workers = engineCount(strength, navigator.hardwareConcurrency || 2, isMobileDevice())
   const base = `${import.meta.env.BASE_URL}engine/`
   const scriptUrl = `${base}${strength === 'lite' ? 'stockfish-19-lite-single.js' : 'stockfish-19-single.js'}`
   const wasmUrl = strength === 'full' ? FULL_WASM_URL : null

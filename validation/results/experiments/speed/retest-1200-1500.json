@@ -1,0 +1,17 @@
+{
+ "band": [
+  1200,
+  1500
+ ],
+ "players": 164,
+ "groups": 30,
+ "currentMae": 3.4619133464685796,
+ "candidateMae": 3.4853369084397947,
+ "diff": 0.02342356197121509,
+ "ci": [
+  -0.30934835782159764,
+  0.31383526401792583
+ ],
+ "worseBeyondNoise": false,
+ "decision": "ship lite-d16-targeted"
+}

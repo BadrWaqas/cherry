@@ -165,13 +165,7 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
 
   const position = game.positions[ply]
   const siteName = summary.source === 'chesscom' ? 'Chess.com' : summary.source === 'lichess' ? 'Lichess' : undefined
-  const subtitle = [
-    game.result,
-    review.opening?.name,
-    `${engine} · depth ${review.depth}`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const subtitle = [game.result, review.opening?.name].filter(Boolean).join(' · ')
   // While the best line is shown, the bar shows the evaluation before the move (best play).
   const barPly = previewing ? ply - 1 : ply
 
@@ -189,9 +183,6 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
   )
   const graph = (
     <div className="card graph-card">
-      <span className="graph-card__label label" aria-hidden="true">
-        Evaluation · {wide ? 'click' : 'tap'} to jump
-      </span>
       <EvalGraph whiteWin={whiteWin} moves={moves} ply={ply} onSelect={go} />
     </div>
   )
@@ -218,7 +209,9 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
           <h1>
             {game.white} vs {game.black}
           </h1>
-          <p className="muted">{subtitle}</p>
+          <p className="muted" title={`${engine} · depth ${review.depth}`}>
+            {subtitle}
+          </p>
         </div>
         <button
           className="review__sound"

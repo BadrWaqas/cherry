@@ -553,18 +553,6 @@
 
   .graph-card { position: relative; height: var(--graph-card-h); margin: 10px 0 0 calc(var(--eval-bar-width) + 10px); padding: var(--space-2); }
   .graph-card .eval-graph { height: 100%; }
-  .graph-card__label {
-    position: absolute;
-    top: 13px;
-    left: 14px;
-    z-index: 1;
-    pointer-events: none;
-    padding: 1px var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-bar);
-    color: var(--color-text-muted);
-    letter-spacing: 0.1em;
-  }
 
   .review__side { height: calc(var(--board) + var(--controls-h) + var(--graph-card-h) + 20px); padding: 0; gap: 10px; }
   .move-info { margin: 0; padding: 10px var(--space-4); min-height: 112px; }

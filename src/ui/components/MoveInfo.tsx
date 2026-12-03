@@ -19,7 +19,7 @@ export function MoveInfo({ move, preview, onShowBest, onBackToGame }: Props) {
   if (!move) {
     return (
       <div className="card move-info move-info--start">
-        <p className="muted">Starting position. Step through with the arrows, a swipe on the board, or a tap on any move.</p>
+        <p className="muted">Starting position</p>
       </div>
     )
   }

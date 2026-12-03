@@ -395,6 +395,8 @@
 .accuracy.is-provisional .accuracy__num { color: var(--color-text-muted); }
 .accuracy__estimate { position: relative; margin-top: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-muted); cursor: help; border-radius: var(--radius-sm); }
 .accuracy__estimate-label { text-decoration: underline dotted; text-underline-offset: 3px; }
+/* The text is small; an invisible margin round it makes the tap target 44px tall. */
+.accuracy__estimate::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--tap-min)) / 2)) 0; }
 .accuracy__tip {
   display: none;
   position: absolute;

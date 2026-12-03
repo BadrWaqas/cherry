@@ -4,6 +4,7 @@ import { fetchLichessGames } from '../../sources/lichess'
 import { summariesFromPgn } from '../../sources/pgnInput'
 import type { GameSummary } from '../../sources/types'
 import { GameList } from '../components/GameList'
+import { ChartIcon, NextIcon } from '../components/Icons'
 import { CherryMark, Wordmark } from '../components/Logo'
 import { SettingsPanel } from '../components/SettingsPanel'
 import { TabPanel, Tabs } from '../components/Tabs'
@@ -21,10 +22,12 @@ interface Props {
   settings: Settings
   onSettings: (s: Settings) => void
   onPick: (game: GameSummary, username?: string) => void
+  /** Opens My stats, with the account typed here (if any). */
+  onStats: (prefill: { source: 'chesscom' | 'lichess'; username: string } | null) => void
   error?: string | null
 }
 
-export function ImportScreen({ settings, onSettings, onPick, error }: Props) {
+export function ImportScreen({ settings, onSettings, onPick, onStats, error }: Props) {
   const [tab, setTab] = useState<Tab>('pgn')
   const [pgn, setPgn] = useState('')
   const [username, setUsername] = useState('')
@@ -144,6 +147,20 @@ export function ImportScreen({ settings, onSettings, onPick, error }: Props) {
           {games && <GameList games={games} onPick={(g) => onPick(g, tab === 'pgn' ? undefined : username)} username={username} />}
         </TabPanel>
       </section>
+
+      <button
+        className="card home__stats"
+        onClick={() => onStats(tab !== 'pgn' && username.trim() ? { source: tab, username: username.trim() } : null)}
+      >
+        <span className="home__stats-icon" aria-hidden="true">
+          <ChartIcon />
+        </span>
+        <span className="home__stats-text">
+          <b>My stats</b>
+          <span className="muted">Accuracy, openings and common mistakes across your recent games, and practice for them.</span>
+        </span>
+        <NextIcon />
+      </button>
 
       <SettingsPanel settings={settings} onChange={onSettings} />
 

@@ -68,6 +68,16 @@ describe('saved reviews', () => {
     expect(reviewCacheKey(parseGame('1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6'), settings)).not.toBe(key)
   })
 
+  it('keeps the finished review’s key as it was, and gives quick passes their own', () => {
+    const final = reviewCacheKey(game, settings)
+    expect(final).toBe(`v2|lite|d16|${game.startFen}|${game.moves.map((m) => m.uci).join(' ')}`)
+    const quick = reviewCacheKey(game, settings, 'quick')
+    expect(quick).toBe(`v2|quick|lite|d12|${game.startFen}|${game.moves.map((m) => m.uci).join(' ')}`)
+    // Quick passes don't depend on the chosen depth, and never collide with a depth-12 review.
+    expect(reviewCacheKey(game, { ...settings, depth: 20 }, 'quick')).toBe(quick)
+    expect(reviewCacheKey(game, { ...settings, depth: 12 })).not.toBe(quick)
+  })
+
   it('returns what was saved for the same game and settings only', async () => {
     const store = memoryStore()
     await saveEvals(store, game, settings, finalEvals)

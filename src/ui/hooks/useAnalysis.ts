@@ -3,11 +3,14 @@ import { parseGame } from '../../core/chess/pgn'
 import { loadOpeningBook } from '../../core/openings/book'
 import { buildReview, type GameReview } from '../../core/review/buildReview'
 import { finalPassOrder, progressiveReview } from '../../core/review/progressive'
-import { analyzeGame, QUICK_DEPTH, startAnalysis, type PositionEval } from '../../engine/analyzeGame'
-import { chooseEngine, createEnginePool, prepareEngine, type EngineChoice } from '../../engine/browserEngine'
+import type { Score } from '../../core/eval/score'
+import type { ParsedGame } from '../../core/types'
+import { analysePosition, analyzeGame, QUICK_DEPTH, startAnalysis, type PositionEval } from '../../engine/analyzeGame'
+import { chooseEngine, createEnginePool, prepareEngine, type EngineChoice, type EngineStrength } from '../../engine/browserEngine'
 import type { Engine } from '../../engine/types'
 import type { GameSummary } from '../../sources/types'
 import { browserStore, loadSavedEvals, saveEvals } from '../reviewCache'
+import { recordStore } from '../stats/statsCache'
 import type { Settings } from '../settings'
 
 /** Rebuild the live review at most this often while the final pass runs. */
@@ -63,9 +66,47 @@ export async function warmUp(settings: Settings): Promise<void> {
   }
 }
 
-/** Deletes every saved review. */
-export function clearSavedReviews(): Promise<void> {
-  return browserStore().clear()
+/**
+ * The shared engine pool, started if needed (My stats analyses on it). Only
+ * one analysis may use the pool at a time: the app pauses My stats while a
+ * review runs.
+ */
+export async function analysisEngines(strength: EngineStrength): Promise<{ engines: Engine[]; label: string }> {
+  const choice = chooseEngine(strength)
+  const url = await prepareEngine(choice, () => {})
+  return { engines: getEngines(choice, url), label: choice.label }
+}
+
+/** A separate engine for checking retries, so it never waits for a running analysis. */
+let retryEngine: { key: string; engine: Engine } | null = null
+
+/**
+ * Evaluates the position after a retry attempt: one line, to the given
+ * depth, with the same engine build and search method as the review.
+ */
+export async function evaluateAfter(strength: EngineStrength, branch: ParsedGame, index: number, depth: number, signal?: AbortSignal): Promise<Score> {
+  const choice = { ...chooseEngine(strength), workers: 1 }
+  const url = await prepareEngine(choice, () => {})
+  if (retryEngine?.key !== url) {
+    retryEngine?.engine.dispose()
+    retryEngine = { key: url, engine: createEnginePool(choice, url)[0] }
+  }
+  const { engine } = retryEngine
+  try {
+    await engine.init()
+    return (await analysePosition(branch, index, engine, { depth, secondLine: 'none', signal })).score
+  } catch (err) {
+    if ((err as Error).name !== 'AbortError' && retryEngine?.engine === engine) {
+      engine.dispose()
+      retryEngine = null
+    }
+    throw err
+  }
+}
+
+/** Deletes every saved review (and My stats' game summaries built from them). */
+export async function clearSavedReviews(): Promise<void> {
+  await Promise.all([browserStore().clear(), recordStore().clear()])
 }
 
 export function useAnalysis() {
@@ -106,12 +147,17 @@ export function useAnalysis() {
       let quick: GameReview | null = null
       const book = await bookPromise
       if (settings.depth > QUICK_DEPTH) {
-        const quickEvals = await analyzeGame(game, engines, {
-          depth: QUICK_DEPTH,
-          secondLine: 'none',
-          signal: ctrl.signal,
-          onProgress: (done) => set({ status: 'running', engine: label, done, total }),
-        })
+        // A quick pass saved earlier (e.g. by My stats) is what searching again would give.
+        let quickEvals = await loadSavedEvals(store, game, settings, 'quick')
+        if (!quickEvals) {
+          quickEvals = await analyzeGame(game, engines, {
+            depth: QUICK_DEPTH,
+            secondLine: 'none',
+            signal: ctrl.signal,
+            onProgress: (done) => set({ status: 'running', engine: label, done, total }),
+          })
+          void saveEvals(store, game, settings, quickEvals, 'quick')
+        }
         quick = buildReview(game, quickEvals, book)
         set({ status: 'done', review: progressiveReview(game, quick, [], book), engine: label, settings, refining: { done: 0, total } })
         shownQuick = true

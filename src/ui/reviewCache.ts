@@ -1,5 +1,6 @@
 import type { PositionEvalInput } from '../core/review/buildReview'
 import type { ParsedGame } from '../core/types'
+import { QUICK_DEPTH } from '../engine/analyzeGame'
 import type { Settings } from './settings'
 
 /**
@@ -15,11 +16,20 @@ export const ANALYSIS_VERSION = 2
 
 const DB_NAME = 'cherry'
 const STORE = 'evals'
-/** Oldest saves beyond this many are deleted. */
-export const MAX_SAVED = 300
+/** Oldest saves beyond this many are deleted (My stats saves up to 100 quick passes at a time). */
+export const MAX_SAVED = 600
 
-export function reviewCacheKey(game: ParsedGame, settings: Settings): string {
-  return [`v${ANALYSIS_VERSION}`, settings.strength, `d${settings.depth}`, game.startFen, game.moves.map((m) => m.uci).join(' ')].join('|')
+/**
+ * Which analysis is saved: the finished review ('final', at the chosen
+ * depth) or the quick first pass (depth 12, one line). My stats saves quick
+ * passes, and a review reuses them as its quick pass: the results are the same
+ * as searching again, since every search starts from a clean hash.
+ */
+export type SavedPass = 'final' | 'quick'
+
+export function reviewCacheKey(game: ParsedGame, settings: Settings, pass: SavedPass = 'final'): string {
+  const engine = pass === 'quick' ? ['quick', settings.strength, `d${QUICK_DEPTH}`] : [settings.strength, `d${settings.depth}`]
+  return [`v${ANALYSIS_VERSION}`, ...engine, game.startFen, game.moves.map((m) => m.uci).join(' ')].join('|')
 }
 
 export interface EvalStore {
@@ -35,18 +45,18 @@ interface Saved {
 }
 
 /** Saved evals for this game, or null (also null if they don't fit the game). */
-export async function loadSavedEvals(store: EvalStore, game: ParsedGame, settings: Settings): Promise<PositionEvalInput[] | null> {
+export async function loadSavedEvals(store: EvalStore, game: ParsedGame, settings: Settings, pass: SavedPass = 'final'): Promise<PositionEvalInput[] | null> {
   try {
-    const evals = await store.get(reviewCacheKey(game, settings))
+    const evals = await store.get(reviewCacheKey(game, settings, pass))
     return evals && evals.length === game.positions.length ? evals : null
   } catch {
     return null // storage trouble just means analysing again
   }
 }
 
-export async function saveEvals(store: EvalStore, game: ParsedGame, settings: Settings, evals: PositionEvalInput[]): Promise<void> {
+export async function saveEvals(store: EvalStore, game: ParsedGame, settings: Settings, evals: PositionEvalInput[], pass: SavedPass = 'final'): Promise<void> {
   try {
-    await store.put(reviewCacheKey(game, settings), evals)
+    await store.put(reviewCacheKey(game, settings, pass), evals)
   } catch {
     /* storage full or unavailable: nothing to do */
   }

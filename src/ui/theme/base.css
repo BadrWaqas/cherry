@@ -3,36 +3,99 @@
 *::after { box-sizing: border-box; }
 
 html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
-  background: var(--color-bg);
+  min-height: 100dvh;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--font-size-md);
-  line-height: 1.45;
+  line-height: 1.5;
+  /* Two very soft pools of light: wine from the top left, ember from the bottom right. */
+  background:
+    radial-gradient(70rem 40rem at 10% -15%, var(--glow-wine), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 115%, var(--glow-ember), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--color-border) transparent;
 }
+
+::selection { background: var(--color-accent); color: var(--color-accent-text); }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-variation-settings: var(--font-soft);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+a { color: var(--color-rose); text-underline-offset: 3px; }
+a:hover { color: var(--color-text); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
+/* Default button: a quiet outlined pill. */
 button {
   cursor: pointer;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-3);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
-button:hover:not(:disabled) { background: var(--color-surface-alt); }
+button:hover:not(:disabled) { background: var(--color-wine); }
 button:disabled { cursor: not-allowed; opacity: 0.5; }
-button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
 
-input, select, textarea {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-1) var(--space-2);
+button.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: var(--shadow-glow);
 }
+button.primary:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+button.primary:disabled { box-shadow: none; }
+
+/* 16px text stops phones zooming in when a field gets focus. */
+input, select, textarea {
+  font-size: max(16px, 1rem);
+  min-height: var(--tap-min);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  transition: border-color var(--transition-fast);
+}
+input:hover, select:hover, textarea:hover { border-color: var(--color-text-muted); }
+input::placeholder, textarea::placeholder { color: var(--color-text-muted); opacity: 0.75; }
+select { cursor: pointer; }
+option { background: var(--color-surface); color: var(--color-text); }
 
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--color-focus); }
 
 .muted { color: var(--color-text-muted); }
 .error { color: var(--color-danger); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

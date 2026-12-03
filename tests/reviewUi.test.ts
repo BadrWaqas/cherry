@@ -2,6 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { parseGame } from '../src/core/chess/pgn'
 import type { MoveReview } from '../src/core/review/buildReview'
 import { bestLine } from '../src/ui/bestLine'
+import { soundForSan } from '../src/ui/sound'
+
+describe('soundForSan', () => {
+  it('picks the sound from the move, with check first', () => {
+    expect(soundForSan('e4')).toBe('move')
+    expect(soundForSan('Nxe5')).toBe('capture')
+    expect(soundForSan('O-O')).toBe('castle')
+    expect(soundForSan('O-O-O')).toBe('castle')
+    expect(soundForSan('e8=Q')).toBe('promote')
+    expect(soundForSan('exd8=N')).toBe('promote')
+    expect(soundForSan('Qxf7#')).toBe('check')
+    expect(soundForSan('O-O+')).toBe('check')
+    expect(soundForSan('e8=Q+')).toBe('check')
+  })
+})
 
 /** The review fields bestLine reads, for the last move of a game. */
 function reviewOf(pgn: string, bestMoveSan: string | null, bestLineSan: string[]): MoveReview {

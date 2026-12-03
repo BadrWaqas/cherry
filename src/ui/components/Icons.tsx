@@ -52,3 +52,18 @@ export const ChevronIcon = () => (
     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 )
+const Speaker = () => (
+  <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+)
+export const SoundOnIcon = () => (
+  <Svg>
+    <Speaker />
+    <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </Svg>
+)
+export const SoundOffIcon = () => (
+  <Svg>
+    <Speaker />
+    <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </Svg>
+)

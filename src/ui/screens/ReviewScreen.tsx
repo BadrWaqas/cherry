@@ -4,7 +4,7 @@ import type { GameSummary } from '../../sources/types'
 import { Board } from '../components/Board'
 import { EvalBar } from '../components/EvalBar'
 import { EvalGraph } from '../components/EvalGraph'
-import { BackIcon, FirstIcon, FlipIcon, LastIcon, NextIcon, PlusIcon, PrevIcon } from '../components/Icons'
+import { BackIcon, FirstIcon, FlipIcon, LastIcon, NextIcon, PlusIcon, PrevIcon, SoundOffIcon, SoundOnIcon } from '../components/Icons'
 import { CherryMark, Wordmark } from '../components/Logo'
 import { MoveInfo } from '../components/MoveInfo'
 import { MoveList } from '../components/MoveList'
@@ -14,6 +14,7 @@ import { useKeyboardNav } from '../hooks/useKeyboardNav'
 import { WIDE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import type { Settings } from '../settings'
 import { bestLine } from '../bestLine'
+import { loadSoundOn, playSound, saveSoundOn, soundForSan } from '../sound'
 import { chessComEstimate, type EstimateResult } from '../../core/accuracy/chessComEstimate'
 import type { Color } from '../../core/types'
 
@@ -118,6 +119,30 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
     }
   }, [last, lineLength, backToGame])
   useKeyboardNav(nav)
+
+  // Move sounds: the move's own sound going forward or jumping to a move, a plain
+  // one stepping back. Nothing when only the analysis updates.
+  const [soundOn, setSoundOn] = useState(loadSoundOn)
+  const toggleSound = () => {
+    const on = !soundOn
+    setSoundOn(on)
+    saveSoundOn(on)
+    if (on) playSound('move')
+  }
+  const step = previewing?.step ?? 0
+  const heard = useRef({ ply, step })
+  useEffect(() => {
+    const before = heard.current
+    heard.current = { ply, step }
+    if (!soundOn) return
+    if (lineLength > 0) {
+      if (before.ply !== ply || step === before.step) return
+      playSound(step > before.step ? soundForSan(line[step - 1].san) : 'move')
+    } else if (ply !== before.ply) {
+      if (ply === before.ply - 1) playSound('move')
+      else if (ply > 0) playSound(soundForSan(moves[ply - 1].move.san))
+    }
+  }, [ply, step, soundOn, lineLength, line, moves])
   const isRefining = refining != null
   useEffect(() => {
     if (isRefining && ply > 0) onFocus?.(ply)
@@ -195,6 +220,15 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
           </h1>
           <p className="muted">{subtitle}</p>
         </div>
+        <button
+          className="review__sound"
+          onClick={toggleSound}
+          aria-pressed={soundOn}
+          aria-label="Move sounds"
+          title={soundOn ? 'Mute move sounds' : 'Turn move sounds on'}
+        >
+          {soundOn ? <SoundOnIcon /> : <SoundOffIcon />}
+        </button>
       </header>
 
       {refining && (

@@ -3,7 +3,8 @@
  "rows": 708,
  "games": 355,
  "rules": {
-  "minMoves": 10,
+  "fitMinMoves": 10,
+  "minMoves": 20,
   "maxBandMae": 5,
   "minBandN": 30,
   "tieMargin": 0.05
@@ -73,6 +74,25 @@
   }
  ],
  "chosen": "mean",
+ "shown": {
+  "n": 638,
+  "mae": 2.93,
+  "bias": 0.09,
+  "within5": 0.835,
+  "p80": 4.5,
+  "p90": 6,
+  "max": 13.9,
+  "note": "players with 20+ moves, who are shown an estimate"
+ },
+ "hiddenTooShort": {
+  "n": 70,
+  "mae": 3.96,
+  "bias": -0.85,
+  "within5": 0.7,
+  "p80": 6.1,
+  "p90": 7.7,
+  "max": 25.8
+ },
  "bands": [
   {
    "band": [
@@ -81,31 +101,31 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 114,
-    "mae": 3.18,
-    "bias": 0.57,
+    "n": 94,
+    "mae": 3.25,
+    "bias": 0.9,
     "within5": 0.798,
     "p80": 5,
     "p90": 6.8,
     "max": 11.6
    },
    "estimateLeaveOneGameOut": {
-    "n": 114,
-    "mae": 3.18,
-    "bias": 0.57,
+    "n": 94,
+    "mae": 3.26,
+    "bias": 0.9,
     "within5": 0.798,
     "p80": 5.1,
     "p90": 6.9,
     "max": 11.7
    },
    "lichessMethod": {
-    "n": 114,
-    "mae": 9.52,
-    "bias": 0.08,
-    "within5": 0.36,
-    "p80": 15.3,
-    "p90": 21.4,
-    "max": 49.4
+    "n": 94,
+    "mae": 8.98,
+    "bias": 1.37,
+    "within5": 0.362,
+    "p80": 15.2,
+    "p90": 20,
+    "max": 32.9
    }
   },
   {
@@ -115,30 +135,30 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 112,
+    "n": 108,
     "mae": 2.91,
-    "bias": -0.12,
-    "within5": 0.813,
-    "p80": 4.8,
+    "bias": -0.11,
+    "within5": 0.806,
+    "p80": 4.9,
     "p90": 6.1,
     "max": 9.4
    },
    "estimateLeaveOneGameOut": {
-    "n": 112,
+    "n": 108,
     "mae": 2.91,
-    "bias": -0.12,
-    "within5": 0.813,
-    "p80": 4.7,
+    "bias": -0.11,
+    "within5": 0.806,
+    "p80": 4.9,
     "p90": 6.1,
     "max": 9.4
    },
    "lichessMethod": {
-    "n": 112,
-    "mae": 6.9,
-    "bias": 4.42,
-    "within5": 0.473,
+    "n": 108,
+    "mae": 6.95,
+    "bias": 4.79,
+    "within5": 0.472,
     "p80": 10.9,
-    "p90": 13.5,
+    "p90": 13.6,
     "max": 24.3
    }
   },
@@ -149,31 +169,31 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 124,
-    "mae": 3.66,
-    "bias": -0.33,
-    "within5": 0.782,
-    "p80": 5.4,
-    "p90": 7.3,
-    "max": 25.8
+    "n": 106,
+    "mae": 3.12,
+    "bias": -0.28,
+    "within5": 0.849,
+    "p80": 4.5,
+    "p90": 6.1,
+    "max": 13.2
    },
    "estimateLeaveOneGameOut": {
-    "n": 124,
-    "mae": 3.66,
-    "bias": -0.33,
-    "within5": 0.782,
-    "p80": 5.4,
-    "p90": 7.3,
-    "max": 25.9
+    "n": 106,
+    "mae": 3.12,
+    "bias": -0.29,
+    "within5": 0.849,
+    "p80": 4.5,
+    "p90": 6.1,
+    "max": 13.2
    },
    "lichessMethod": {
-    "n": 124,
-    "mae": 7.55,
-    "bias": 2.81,
-    "within5": 0.435,
-    "p80": 12,
-    "p90": 16.8,
-    "max": 34.2
+    "n": 106,
+    "mae": 7.2,
+    "bias": 2.94,
+    "within5": 0.443,
+    "p80": 11.7,
+    "p90": 14.1,
+    "max": 27.5
    }
   },
   {
@@ -183,28 +203,28 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 116,
-    "mae": 2.81,
-    "bias": -0.15,
-    "within5": 0.819,
-    "p80": 4.4,
-    "p90": 6,
+    "n": 105,
+    "mae": 2.86,
+    "bias": -0.14,
+    "within5": 0.8,
+    "p80": 4.9,
+    "p90": 6.1,
     "max": 10.2
    },
    "estimateLeaveOneGameOut": {
-    "n": 116,
-    "mae": 2.82,
-    "bias": -0.15,
-    "within5": 0.819,
-    "p80": 4.5,
-    "p90": 6,
+    "n": 105,
+    "mae": 2.87,
+    "bias": -0.14,
+    "within5": 0.8,
+    "p80": 4.9,
+    "p90": 6.2,
     "max": 10.2
    },
    "lichessMethod": {
-    "n": 116,
-    "mae": 6.5,
-    "bias": 2.89,
-    "within5": 0.466,
+    "n": 105,
+    "mae": 6.62,
+    "bias": 3.17,
+    "within5": 0.448,
     "p80": 9.9,
     "p90": 15.2,
     "max": 24.3
@@ -217,31 +237,31 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 119,
-    "mae": 2.98,
-    "bias": 0.17,
-    "within5": 0.84,
-    "p80": 4.5,
-    "p90": 5.8,
+    "n": 107,
+    "mae": 2.95,
+    "bias": 0.22,
+    "within5": 0.85,
+    "p80": 4.4,
+    "p90": 5.7,
     "max": 13.9
    },
    "estimateLeaveOneGameOut": {
-    "n": 119,
-    "mae": 2.98,
-    "bias": 0.17,
-    "within5": 0.84,
-    "p80": 4.5,
-    "p90": 5.8,
+    "n": 107,
+    "mae": 2.95,
+    "bias": 0.22,
+    "within5": 0.85,
+    "p80": 4.4,
+    "p90": 5.7,
     "max": 13.9
    },
    "lichessMethod": {
-    "n": 119,
-    "mae": 6.76,
-    "bias": 2.33,
-    "within5": 0.454,
+    "n": 107,
+    "mae": 6.71,
+    "bias": 2.72,
+    "within5": 0.449,
     "p80": 10.6,
-    "p90": 14.1,
-    "max": 34.9
+    "p90": 14,
+    "max": 29.3
    }
   },
   {
@@ -251,31 +271,31 @@
    ],
    "enabled": true,
    "estimate": {
-    "n": 121,
-    "mae": 2.63,
-    "bias": -0.16,
-    "within5": 0.876,
-    "p80": 4.2,
+    "n": 116,
+    "mae": 2.56,
+    "bias": 0.03,
+    "within5": 0.897,
+    "p80": 3.9,
     "p90": 5.1,
     "max": 10.7
    },
    "estimateLeaveOneGameOut": {
-    "n": 121,
-    "mae": 2.64,
-    "bias": -0.16,
-    "within5": 0.876,
-    "p80": 4.2,
+    "n": 116,
+    "mae": 2.56,
+    "bias": 0.03,
+    "within5": 0.897,
+    "p80": 3.9,
     "p90": 5.1,
     "max": 10.7
    },
    "lichessMethod": {
-    "n": 121,
-    "mae": 5.71,
-    "bias": 2.3,
-    "within5": 0.512,
-    "p80": 8.7,
+    "n": 116,
+    "mae": 5.61,
+    "bias": 2.74,
+    "within5": 0.509,
+    "p80": 8.5,
     "p90": 11.9,
-    "max": 23
+    "max": 20.3
    }
   }
  ],

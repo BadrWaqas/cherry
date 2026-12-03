@@ -49,11 +49,29 @@ describe('Chess.com-style estimate', () => {
 
   it('needs enough moves and the calibrated engine settings', () => {
     expect(chessComEstimate({ ...base, moves: 9 }, config)).toEqual({ ok: false, reason: 'too-few-moves' })
+    expect(chessComEstimate({ ...base, moves: 10 }, config).ok).toBe(true)
     expect(chessComEstimate({ ...base, engine: { strength: 'full', depth: 16 } }, config)).toEqual({
       ok: false,
       reason: 'other-engine-settings',
     })
     expect(chessComEstimate({ ...base, engine: { strength: 'lite', depth: 20 } }, config).ok).toBe(false)
+  })
+
+  it('only says the game was too short when the estimate would otherwise be shown', () => {
+    expect(chessComEstimate({ ...base, moves: 5, rating: null }, config)).toEqual({ ok: false, reason: 'no-rating' })
+    expect(chessComEstimate({ ...base, moves: 5, rating: 850 }, config)).toEqual({ ok: false, reason: 'rating-out-of-range' })
+    expect(chessComEstimate({ ...base, moves: 5, engine: { strength: 'full', depth: 16 } }, config)).toEqual({
+      ok: false,
+      reason: 'other-engine-settings',
+    })
+  })
+
+  it('ships the 20-move minimum from validation/minMovesCheck.ts', () => {
+    const shippedConfig = shipped as EstimateConfig
+    const input = { ...base, engine: { strength: shippedConfig.calibratedWith.engine, depth: shippedConfig.calibratedWith.depth } }
+    expect(shippedConfig.minMoves).toBe(20)
+    expect(chessComEstimate({ ...input, moves: 19 }, shippedConfig)).toEqual({ ok: false, reason: 'too-few-moves' })
+    expect(chessComEstimate({ ...input, moves: 20 }, shippedConfig).ok).toBe(true)
   })
 
   it('stays hidden until a fit exists', () => {

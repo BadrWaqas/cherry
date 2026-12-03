@@ -122,7 +122,7 @@ export function KeyMoments({ review, onJump }: { review: GameReview; onJump: (pl
 
 const ranges = estimateConfig.validRatingRanges as number[][]
 const ratingSpan = ranges.length ? `${Math.min(...ranges.map((r) => r[0]))}–${Math.max(...ranges.map((r) => r[1]))}` : ''
-const errorRange = (estimateConfig as { crossValidatedErrorRange?: { p80: number; p90: number } | null }).crossValidatedErrorRange
+const errorRange = (estimateConfig as { errorRange?: { p80: number; p90: number } | null }).errorRange
 // Rounded up so the stated range is never tighter than what was measured.
 const errorText = errorRange
   ? `Usually within ${Math.ceil(errorRange.p80)} points of Chess.com's number (8 in 10 tested players) and within ` +
@@ -132,7 +132,13 @@ const ESTIMATE_TOOLTIP =
   `Approximate. Chess.com's own accuracy formula is private, so this is estimated from the average ` +
   `quality of each move, fitted on ${estimateConfig.fittedOn.games} reviewed Chess.com games ` +
   `(players rated ${ratingSpan}). ${errorText}` +
-  `Shown only for Chess.com ratings and engine settings where it was tested. ` +
+  `Shown only for Chess.com ratings and engine settings where it was tested, and for players ` +
+  `with at least ${estimateConfig.minMoves} moves (shorter games miss by more). ` +
+  `The large number is Cherry's own accuracy (Lichess method).`
+
+const TOO_SHORT_TIP =
+  `The Chess.com-style estimate needs at least ${estimateConfig.minMoves} moves from a player. ` +
+  `In shorter games it missed Chess.com's number by noticeably more in testing, so it is left out. ` +
   `The large number is Cherry's own accuracy (Lichess method).`
 
 /**
@@ -140,6 +146,15 @@ const ESTIMATE_TOOLTIP =
  * shows on hover, keyboard focus or a tap (title tooltips never show on phones).
  */
 function Estimate({ result }: { result: EstimateResult }) {
+  if (!result.ok && result.reason === 'too-few-moves')
+    return (
+      <span className="accuracy__estimate accuracy__estimate--none" tabIndex={0} aria-label={`Game too short for a Chess.com-style estimate. ${TOO_SHORT_TIP}`}>
+        Game too short for a <span className="accuracy__estimate-label">Chess.com-style estimate</span>
+        <span className="accuracy__tip" aria-hidden="true">
+          {TOO_SHORT_TIP}
+        </span>
+      </span>
+    )
   if (!result.ok) return null
   return (
     <span className="accuracy__estimate" tabIndex={0} aria-label={`Chess.com-style estimate ${Math.round(result.value)}. ${ESTIMATE_TOOLTIP}`}>

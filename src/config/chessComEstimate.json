@@ -7,7 +7,7 @@
     56.99666,
     21.92062
   ],
-  "minMoves": 10,
+  "minMoves": 20,
   "ratingScale": "chess.com",
   "validRatingRanges": [
     [
@@ -41,10 +41,16 @@
     "multiPv": 1,
     "secondLine": "targeted"
   },
-  "crossValidatedMae": 3.03,
+  "crossValidatedMae": 2.93,
   "crossValidatedErrorRange": {
-    "p80": 4.6,
-    "p90": 6.1
+    "p80": 4.46,
+    "p90": 5.98
+  },
+  "errorRange": {
+    "p80": 4.63,
+    "p90": 6.11,
+    "players": 816,
+    "heldOutPlayers": 180
   },
   "fittedOn": {
     "games": 355,

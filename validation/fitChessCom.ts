@@ -19,6 +19,12 @@ import { ESTIMATE_MODELS } from '../src/core/accuracy/chessComEstimate'
 
 const argv = process.argv.slice(2)
 const INPUT = argv.includes('--input') ? argv[argv.indexOf('--input') + 1] : 'validation/results/chesscom-sample-lite-d16-targeted.json'
+/**
+ * Games never used for fitting (fresh 1200–1500 players, the 25-game set).
+ * Their errors are pooled with the leave-one-player-out errors for the error
+ * range the app's tooltip quotes, so it is not tighter than held-out games show.
+ */
+const HELD_OUT = ['validation/results/experiments/speed/chesscom-sample-lite-d16-targeted-fresh1200.json', 'validation/results/chesscom-lite-d16-targeted.json']
 /** --dry-run prints the comparison without writing the config or results. */
 const DRY_RUN = argv.includes('--dry-run')
 const BANDS: [number, number][] = [
@@ -33,8 +39,16 @@ const BANDS: [number, number][] = [
 const MAX_BAND_MAE = 5
 /** ...and it has at least this many player results. */
 const MIN_BAND_N = 30
-/** Players with fewer moves than this get no estimate (too noisy). */
-const MIN_MOVES = 10
+/** Players with at least this many moves are used for fitting. */
+const FIT_MIN_MOVES = 10
+/**
+ * Players with fewer moves than this get no estimate in the app: below 20 the
+ * error was worse than for longer games beyond noise (validation/minMovesCheck.ts,
+ * validation/results/min-moves.json). The error figures and band checks below
+ * describe only the players who are shown an estimate; the fit itself still
+ * uses everyone from FIT_MIN_MOVES up.
+ */
+const MIN_MOVES = 20
 
 type Side = 'w' | 'b'
 interface SampleGame {
@@ -65,7 +79,7 @@ run.games.forEach((g, gi) => {
     const moves = s === 'w' ? Math.ceil(g.plies / 2) : Math.floor(g.plies / 2)
     const rating = g.ratings[s]
     const mean = g.moveStats[s].mean
-    if (rating == null || mean == null || g.cherry[s] == null || moves < MIN_MOVES) continue
+    if (rating == null || mean == null || g.cherry[s] == null || moves < FIT_MIN_MOVES) continue
     rows.push({ game: gi, group: g.group ?? 100000 + gi, rating, moves, cc: g.chesscom[s], mean, lichess: g.cherry[s]! })
   }
 })
@@ -148,12 +162,14 @@ const stats = (pred: number[], idx: number[]) => {
   }
 }
 const all = rows.map((_, i) => i)
-const inBand = ([lo, hi]: [number, number]) => all.filter((i) => rows[i].rating >= lo && rows[i].rating < hi)
+/** Player results the app would show an estimate for. */
+const shown = all.filter((i) => rows[i].moves >= MIN_MOVES)
+const inBand = ([lo, hi]: [number, number]) => shown.filter((i) => rows[i].rating >= lo && rows[i].rating < hi)
 
 const comparison = MODELS.map((m) => {
   const preds = crossValidate(m, 'group') // stricter test decides
   const byGame = crossValidate(m, 'game')
-  return { model: m, preds, byGame, overall: stats(preds, all), overallByGame: stats(byGame, all) }
+  return { model: m, preds, byGame, overall: stats(preds, all), overallByGame: stats(byGame, all), shown: stats(preds, shown) }
 })
 comparison.sort((a, b) => a.overall.mae - b.overall.mae)
 // Prefer the simplest model unless a more complex one is clearly better.
@@ -184,6 +200,27 @@ const bands = BANDS.map((band) => {
 const coef = fit(rows.map(best.model.features), rows.map((r) => r.cc))
 const enabledRanges = bands.filter((b) => b.enabled).map((b) => b.band)
 
+// Error range the app quotes: every out-of-sample error for a player who is
+// shown an estimate (leave-one-player-out here, plus the held-out games).
+const sampleUrls = new Set(run.games.map((g) => g.url))
+const heldOutErrors = HELD_OUT.flatMap((file) =>
+  (JSON.parse(readFileSync(file, 'utf8')).games as SampleGame[]).flatMap((g) =>
+    sampleUrls.has(g.url)
+      ? []
+      : (['w', 'b'] as Side[]).flatMap((s) => {
+          const moves = s === 'w' ? Math.ceil(g.plies / 2) : Math.floor(g.plies / 2)
+          const rating = g.ratings[s]
+          const mean = g.moveStats?.[s]?.mean
+          if (rating == null || mean == null || g.cherry[s] == null || moves < MIN_MOVES) return []
+          if (!enabledRanges.some(([lo, hi]) => rating >= lo && rating < hi)) return []
+          const row: Row = { game: -1, group: -1, rating, moves, cc: g.chesscom[s], mean, lichess: g.cherry[s]! }
+          return [Math.abs(predict(coef, best.model.features(row)) - row.cc)]
+        }),
+  ),
+)
+const shownInRange = shown.filter((i) => enabledRanges.some(([lo, hi]) => rows[i].rating >= lo && rows[i].rating < hi))
+const pooledErrors = [...shownInRange.map((i) => Math.abs(best.preds[i] - rows[i].cc)), ...heldOutErrors]
+
 const round = (x: number, d = 3) => Math.round(x * 10 ** d) / 10 ** d
 const config = {
   $comment:
@@ -196,9 +233,12 @@ const config = {
   ratingScale: 'chess.com',
   validRatingRanges: enabledRanges,
   calibratedWith: { engine: (run.meta.engine as string) ?? 'lite', depth: (run.meta.depth as number) ?? 16, multiPv: (run.meta.multiPv as number) ?? 2, secondLine: (run.meta.secondLine as string) ?? 'multipv' },
-  crossValidatedMae: round(best.overall.mae, 2),
-  /** Leave-one-player-out absolute error that 80% / 90% of player results fall within. */
-  crossValidatedErrorRange: { p80: round(best.overall.p80, 1), p90: round(best.overall.p90, 1) },
+  /** Leave-one-player-out errors over the players who are shown an estimate (minMoves and up). */
+  crossValidatedMae: round(best.shown.mae, 2),
+  /** Leave-one-player-out absolute error that 80% / 90% of those player results fall within. */
+  crossValidatedErrorRange: { p80: round(best.shown.p80, 2), p90: round(best.shown.p90, 2) },
+  /** What the app quotes: 80% / 90% of all out-of-sample errors (leave-one-player-out plus held-out games) for players shown an estimate. */
+  errorRange: { p80: round(percentile(pooledErrors, 0.8), 2), p90: round(percentile(pooledErrors, 0.9), 2), players: pooledErrors.length, heldOutPlayers: heldOutErrors.length },
   fittedOn: { games: new Set(rows.map((r) => r.game)).size, players: rows.length, date: new Date().toISOString().slice(0, 10) },
 }
 mkdirSync('src/config', { recursive: true })
@@ -211,7 +251,7 @@ if (!DRY_RUN) writeFileSync(
       input: INPUT,
       rows: rows.length,
       games: config.fittedOn.games,
-      rules: { minMoves: MIN_MOVES, maxBandMae: MAX_BAND_MAE, minBandN: MIN_BAND_N, tieMargin: TIE_MARGIN },
+      rules: { fitMinMoves: FIT_MIN_MOVES, minMoves: MIN_MOVES, maxBandMae: MAX_BAND_MAE, minBandN: MIN_BAND_N, tieMargin: TIE_MARGIN },
       groups: new Set(rows.map((r) => r.group)).size,
       validation: 'leave-one-player-out (all games of a sampled player held out together); leave-one-game-out shown for comparison',
       models: comparison.map((c) => ({
@@ -221,6 +261,8 @@ if (!DRY_RUN) writeFileSync(
         leaveOneGameOutMae: Math.round(c.overallByGame.mae * 100) / 100,
       })),
       chosen: best.model.id,
+      shown: { ...roundStats(best.shown), note: `players with ${MIN_MOVES}+ moves, who are shown an estimate` },
+      hiddenTooShort: roundStats(stats(best.preds, all.filter((i) => rows[i].moves < MIN_MOVES))),
       bands: bands.map((b) => ({
         band: b.band,
         enabled: b.enabled,
@@ -228,7 +270,7 @@ if (!DRY_RUN) writeFileSync(
         estimateLeaveOneGameOut: roundStats(b.estimateLeaveOneGameOut),
         lichessMethod: roundStats(b.lichessMethod),
       })),
-      outsideBands: roundStats(stats(best.preds, all.filter((i) => rows[i].rating < 600 || rows[i].rating >= 2500))),
+      outsideBands: roundStats(stats(best.preds, shown.filter((i) => rows[i].rating < 600 || rows[i].rating >= 2500))),
       coefficients: config.coefficients,
     },
     null,
@@ -245,7 +287,9 @@ for (const c of comparison)
   console.log(
     `  ${c.model.id.padEnd(32)} leave-player-out MAE ${c.overall.mae.toFixed(2)} (leave-game-out ${c.overallByGame.mae.toFixed(2)})  within 5: ${(c.overall.within5 * 100).toFixed(0)}%`,
   )
-console.log(`chosen: ${best.model.id}  (80% within ${best.overall.p80.toFixed(1)}, 90% within ${best.overall.p90.toFixed(1)}, worst ${best.overall.max.toFixed(1)})`)
+console.log(`chosen: ${best.model.id}  (all ${FIT_MIN_MOVES}+ moves: 80% within ${best.overall.p80.toFixed(1)}, 90% within ${best.overall.p90.toFixed(1)}, worst ${best.overall.max.toFixed(1)})`)
+console.log(`quoted error range (${pooledErrors.length} out-of-sample players, ${heldOutErrors.length} held out): 80% within ${percentile(pooledErrors, 0.8).toFixed(2)}, 90% within ${percentile(pooledErrors, 0.9).toFixed(2)}`)
+console.log(`shown (${MIN_MOVES}+ moves, n=${best.shown.n}): MAE ${best.shown.mae.toFixed(2)}, 80% within ${best.shown.p80.toFixed(1)}, 90% within ${best.shown.p90.toFixed(1)}, worst ${best.shown.max.toFixed(1)}`)
 for (const b of bands)
   console.log(
     `  ${b.band.join('-').padEnd(10)} n=${String(b.estimate.n).padStart(3)}  estimate MAE ${b.estimate.mae.toFixed(2)} (bias ${b.estimate.bias.toFixed(1)})  80%/90% within ${b.estimate.p80.toFixed(1)}/${b.estimate.p90.toFixed(1)}  lichess-method MAE ${b.lichessMethod.mae.toFixed(2)}  ${b.enabled ? 'ENABLED' : 'off'}`,

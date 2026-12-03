@@ -41,12 +41,15 @@ export const ESTIMATE_MODELS: EstimateModel[] = [
 export interface EstimateConfig {
   model: string
   coefficients: number[]
+  /** Players with fewer moves get no estimate: their error was worse beyond noise (validation/minMovesCheck.ts). */
   minMoves: number
   validRatingRanges: number[][]
   calibratedWith: { engine: string; depth: number; multiPv: number; secondLine?: string }
   crossValidatedMae: number | null
   /** Cross-validated absolute error that 80% / 90% of player results fall within. */
   crossValidatedErrorRange?: { p80: number; p90: number } | null
+  /** What the app quotes: 80% / 90% of all out-of-sample errors (cross-validated plus held-out games) for players shown an estimate. */
+  errorRange?: { p80: number; p90: number; players: number; heldOutPlayers: number } | null
   fittedOn: { games: number; players: number; date: string }
 }
 
@@ -72,10 +75,11 @@ export function chessComEstimate(input: EstimateInput, config: EstimateConfig = 
   if (!model || config.coefficients.length === 0 || config.validRatingRanges.length === 0) return { ok: false, reason: 'not-fitted' }
   const cal = config.calibratedWith
   if (input.engine.strength !== cal.engine || input.engine.depth !== cal.depth) return { ok: false, reason: 'other-engine-settings' }
-  if (input.meanMoveAccuracy == null || input.moves < config.minMoves) return { ok: false, reason: 'too-few-moves' }
   if (input.rating == null || !input.ratingIsChessCom) return { ok: false, reason: 'no-rating' }
   const rating = input.rating
   if (!config.validRatingRanges.some(([lo, hi]) => rating >= lo && rating < hi)) return { ok: false, reason: 'rating-out-of-range' }
+  // Checked last, so 'too-few-moves' means the estimate would otherwise be shown (the UI says the game was too short).
+  if (input.meanMoveAccuracy == null || input.moves < config.minMoves) return { ok: false, reason: 'too-few-moves' }
 
   const x = model.features({ mean: input.meanMoveAccuracy, rating })
   const raw = x.reduce((t, v, i) => t + v * (config.coefficients[i] ?? 0), 0)

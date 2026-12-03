@@ -49,6 +49,7 @@ const ccRuns = files.filter((f) => f.startsWith('chesscom-') && !f.startsWith('c
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN)
 const f1 = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(1))
 const sgn = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1))
+const sgn2 = (x: number) => (x > 0 ? `+${x.toFixed(2)}` : x.toFixed(2))
 const c = (k: Counts) => `${k.inaccuracy}/${k.mistake}/${k.blunder}`
 /** Older result files have no secondLine: they used MultiPV 1 or 2 everywhere. */
 const method = (m: Meta) => m.secondLine ?? ((m.multiPv ?? 2) === 1 ? 'none' : 'multipv')
@@ -257,8 +258,10 @@ interface FitResult {
   rows: number
   games: number
   groups?: number
-  rules: { minMoves: number; maxBandMae: number; minBandN: number; tieMargin?: number }
+  rules: { fitMinMoves?: number; minMoves: number; maxBandMae: number; minBandN: number; tieMargin?: number }
   coefficients: number[]
+  shown?: FitStats
+  hiddenTooShort?: FitStats
   models: (FitStats & { id: string; formula: string; leaveOneGameOutMae?: number })[]
   chosen: string
   bands: { band: [number, number]; enabled: boolean; estimate: FitStats; lichessMethod: FitStats }[]
@@ -274,7 +277,7 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     '',
   )
   out.push(
-    `Every candidate model was tested with **leave-one-player-out cross-validation**: all games of one sampled player are predicted by a fit that never saw that player. This is stricter than leaving out single games, which is shown for comparison. Players with fewer than ${fit.rules.minMoves} moves are left out, and the app shows no estimate for them either.`,
+    `Every candidate model was tested with **leave-one-player-out cross-validation**: all games of one sampled player are predicted by a fit that never saw that player. This is stricter than leaving out single games, which is shown for comparison. Players with fewer than ${fit.rules.fitMinMoves ?? fit.rules.minMoves} moves are left out of the fit. The model table below covers every fitted player; the error figures after it cover only players with ${fit.rules.minMoves}+ moves, the ones the app shows an estimate for (see *Short games* below).`,
     '',
   )
   out.push('| Model | Error (leave-player-out) | Error (leave-game-out) | Within 5 points | 80% within | 90% within | Worst |', '|---|---|---|---|---|---|---|')
@@ -287,10 +290,40 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     '"mean" is the plain average of Cherry’s per-move accuracies for the player, and "rating" is the player’s Chess.com rating. "Error" is the mean absolute difference from Chess.com’s own accuracy. "80% within" and "90% within" are the gaps that 80% and 90% of player results stay inside (leave-player-out), and "Worst" is the largest single gap.',
     '',
   )
-  const chosen = fit.models.find((m) => m.id === fit.chosen)
-  if (chosen?.p80 != null && chosen.p90 != null)
+  const minMovesFile = `${dir}/min-moves.json`
+  if (existsSync(minMovesFile)) {
+    const mm = JSON.parse(readFileSync(minMovesFile, 'utf8')) as {
+      players: number
+      sources: Record<string, number>
+      reference: { n: number; mae: number; p90: number; max: number }
+      bins: { moves: string; n: number; mae: number; p90: number; max: number; diff: number; ci: number[]; outOfLine: boolean }[]
+      minMoves: number
+    }
+    out.push('### Short games', '')
     out.push(
-      `**Average error is not the whole story.** The average gap of ${num(chosen.mae)} points hides a spread: 80% of player results are within ${num(chosen.p80)} points of Chess.com, 90% within ${num(chosen.p90)}, and the worst is ${num(chosen.max)}. The app's tooltip therefore says the estimate is usually within ${Math.ceil(chosen.p80)} points (8 in 10) and within ${Math.ceil(chosen.p90)} for 9 in 10, but sometimes more, rather than quoting the average.`,
+      `A player's average move accuracy is noisy when they made only a few moves, so the estimate can miss badly (the worst miss in the fit, ${num(fit.hiddenTooShort?.max)} points, was a player with 16 moves). \`validation/minMovesCheck.ts\` finds the shortest game where the error stays in line with longer games. It uses ${mm.players} out-of-sample player results in the shown rating range: ${Object.entries(mm.sources).map(([k, v]) => `${v} from the ${k}`).join(', ')}. Rule, fixed before looking at the errors: each 5-move bin below 30 moves is compared with the players who made 30+ moves, and is out of line if its error is worse beyond noise (bootstrap over sampled players, 20,000 resamples, 95% interval wholly above zero). The minimum is the lowest bin from which every bin upward is in line.`,
+      '',
+      '| Moves per player | Player results | Estimate error | 90% within | Worst | Difference from 30+ | 95% interval | Out of line |',
+      '|---|---|---|---|---|---|---|---|',
+      ...mm.bins.map(
+        (b) => `| ${b.moves} | ${b.n} | ${num(b.mae, 2)} | ${num(b.p90)} | ${num(b.max)} | ${sgn2(b.diff)} | ${sgn2(b.ci[0])} to ${sgn2(b.ci[1])} | ${b.outOfLine ? '**yes**' : 'no'} |`,
+      ),
+      `| 30+ (reference) | ${mm.reference.n} | ${num(mm.reference.mae, 2)} | ${num(mm.reference.p90)} | ${num(mm.reference.max)} | | | |`,
+      '',
+      `So the app shows the estimate only for players with **at least ${mm.minMoves} moves**, and says "Game too short for a Chess.com-style estimate" otherwise. The fit itself is unchanged (it still uses every player from ${fit.rules.fitMinMoves ?? 10} moves). The 10–14 bin is not out of line beyond noise, but it is small and its interval is wide; the 15–19 bin is clearly worse, and the rule keeps every shorter bin out with it.`,
+      '',
+    )
+  }
+  const shownStats = fit.shown ?? fit.models.find((m) => m.id === fit.chosen)
+  const quoted = existsSync('src/config/chessComEstimate.json')
+    ? (JSON.parse(readFileSync('src/config/chessComEstimate.json', 'utf8')).errorRange as { p80: number; p90: number; players: number; heldOutPlayers: number } | undefined)
+    : undefined
+  if (shownStats?.p80 != null && shownStats.p90 != null)
+    out.push(
+      `**Average error is not the whole story.** For players shown an estimate (${fit.rules.minMoves}+ moves), the average gap of ${num(shownStats.mae, 2)} points hides a spread: 80% of player results are within ${num(shownStats.p80)} points of Chess.com, 90% within ${num(shownStats.p90)}, and the worst is ${num(shownStats.max)} (leave-player-out).` +
+        (quoted
+          ? ` Games that were never used for fitting (${quoted.heldOutPlayers} player results) spread wider, so the range the app quotes pools them with the cross-validated results (${quoted.players} in all): 80% within ${num(quoted.p80, 2)} and 90% within ${num(quoted.p90, 2)}. The tooltip rounds these up: usually within ${Math.ceil(quoted.p80)} points (8 in 10) and within ${Math.ceil(quoted.p90)} for 9 in 10, but sometimes more.`
+          : ''),
       '',
     )
   if (fit.chosen === 'mean' && fit.coefficients.length === 2) {
@@ -303,7 +336,7 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
     )
   }
   out.push(
-    `A rating band is **enabled** only if its cross-validated error is at most ${fit.rules.maxBandMae} points with at least ${fit.rules.minBandN} player results. For comparison, the second-last column shows how far Cherry’s main (Lichess-method) accuracy is from Chess.com’s in the same band.`,
+    `The band table covers players with ${fit.rules.minMoves}+ moves. A rating band is **enabled** only if its cross-validated error is at most ${fit.rules.maxBandMae} points with at least ${fit.rules.minBandN} player results. For comparison, the second-last column shows how far Cherry’s main (Lichess-method) accuracy is from Chess.com’s in the same band.`,
     '',
   )
   out.push(

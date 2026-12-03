@@ -4,20 +4,22 @@
 
 Paste a PGN or pick a recent game from Chess.com or Lichess, and Cherry analyses every move with Stockfish compiled to WebAssembly, right on your machine. There's no server and no account, and nothing is uploaded. You get:
 
-- move classifications: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss, Blunder
+- move classifications: Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss, Blunder, with each move's badge shown on the board
 - an accuracy score for each player
 - an eval bar, a clickable eval graph and arrows for the move played and the engine's best move
+- the best move named whenever you missed it, and a "Show best move" button that plays it, and the engine's line after it, on the board
+- move sounds (with a mute button that's remembered)
 - a summary with counts, the opening name and the key moments to jump to
 
 > **Status:** the engine, the analysis and the dark cherry design are done, on desktop and phone. Plain-English explanations, optional local-AI explanations and a "retry the move" mode are planned next.
 
 <p align="center">
-  <img src="docs/screenshots/review-desktop.png" alt="Cherry's review screen on a laptop: the board with a rose arrow for the move played and a green arrow for the engine's best move, the eval bar and graph, each player's accuracy and the move list" width="100%">
+  <img src="docs/screenshots/review-desktop.png" alt="Cherry's review screen on a laptop: the board with a blunder badge on the square the knight moved to, a rose arrow for the move played and a green arrow for the engine's best move, the card naming the best move with a Show best move button, the eval bar and graph, each player's accuracy and the move list" width="100%">
 </p>
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Cherry's home screen: the cherry logo, tabs to paste a PGN or load Chess.com or Lichess games, and folded-away settings" width="62%">
   &nbsp;
-  <img src="docs/screenshots/review-phone.png" alt="Cherry's review screen on a phone: the board fills the width with the eval bar above it, the verdict for the current move, section tabs and a sticky bar of move buttons" width="27%">
+  <img src="docs/screenshots/review-phone.png" alt="Cherry's review screen on a phone: the board fills the width with the eval bar above it and a blunder badge on the moved piece, the verdict and best move for the current move, section tabs and a sticky bar of move buttons" width="27%">
 </p>
 
 <sub>Screenshots show a public Lichess game ([8J4hVkQd](https://lichess.org/8J4hVkQd)).</sub>
@@ -193,5 +195,6 @@ There are also about 130 unit tests covering mate scores, checkmate and stalemat
 - The chess pieces are the "cburnett" set by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), bundled with react-chessboard. They're offered under GFDL, CC BY-SA 3.0, BSD or GPL 2+, and Cherry uses them under **GPL 2 or later** ([source](https://commons.wikimedia.org/wiki/File:Chess_klt45.svg))
 - Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy, both under the SIL Open Font License 1.1, self-hosted via [Fontsource](https://fontsource.org). The wordmark is Fraunces Italic, converted to an outline
 - The Chess.com and Lichess public APIs for importing games
+- Move sounds are Cherry's own, synthesised in the browser with the Web Audio API ([src/ui/sound.ts](src/ui/sound.ts)); no audio files or samples are used
 
 Cherry is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)), because it ships Stockfish.

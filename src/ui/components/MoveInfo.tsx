@@ -22,7 +22,10 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
       <div className="move-info__head">
         <ClassIcon type={classification} size="md" />
         <strong className="move-info__verdict">
-          {moveText} {VERDICT[classification]}
+          {moveText} {VERDICT[classification][0]}{' '}
+          <span className="move-info__kind" style={{ color: `var(--class-${classification})` }}>
+            {VERDICT[classification][1]}
+          </span>
         </strong>
         <span className="move-info__eval">{formatScore(move.scoreAfter)}</span>
       </div>
@@ -55,15 +58,16 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
   )
 }
 
-const VERDICT: Record<Classification, string> = {
-  brilliant: 'is brilliant',
-  great: 'is a great move',
-  best: 'is best',
-  excellent: 'is excellent',
-  good: 'is good',
-  book: 'is a book move',
-  inaccuracy: 'is an inaccuracy',
-  mistake: 'is a mistake',
-  miss: 'is a miss',
-  blunder: 'is a blunder',
+/** "is a" + the kind of move, which is shown in its classification colour. */
+const VERDICT: Record<Classification, [string, string]> = {
+  brilliant: ['is', 'brilliant'],
+  great: ['is a', 'great move'],
+  best: ['is', 'best'],
+  excellent: ['is', 'excellent'],
+  good: ['is', 'good'],
+  book: ['is a', 'book move'],
+  inaccuracy: ['is an', 'inaccuracy'],
+  mistake: ['is a', 'mistake'],
+  miss: ['is a', 'miss'],
+  blunder: ['is a', 'blunder'],
 }

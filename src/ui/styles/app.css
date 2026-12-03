@@ -117,7 +117,7 @@
 .game-list__meta { font-size: var(--font-size-sm); font-weight: 400; }
 .game-list__outcome { font-weight: 600; }
 .game-list__outcome--won { color: var(--class-best); }
-.game-list__outcome--lost { color: var(--class-blunder); }
+.game-list__outcome--lost { color: var(--color-danger); }
 .game-list__outcome--draw { color: var(--color-text); }
 
 .settings { padding: 0; }
@@ -392,6 +392,8 @@
   box-shadow: 0 0 0 1px var(--color-ring-ember), var(--shadow-glow);
 }
 .move-list__move.is-active:hover { background: var(--color-accent-hover); }
+/* A dark ring keeps the badge's edge clear on the wine background. */
+.move-list__move.is-active .class-icon { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--class-icon-text); }
 .move-list__empty { padding: 0 var(--space-3); color: var(--color-text-muted); }
 .provisional-mark { color: var(--color-text-muted); font-weight: 700; }
 .move-list__move.is-provisional .class-icon { opacity: 0.55; }

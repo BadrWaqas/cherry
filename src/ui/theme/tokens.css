@@ -58,17 +58,22 @@
   --eval-graph-line: #6b4a50;
   --eval-graph-cursor: #e0a458;
 
-  /* Move classifications (badge fill; the symbol is --class-icon-text, 5.7:1 or more) */
-  --class-brilliant: #d08ce8;      /* orchid */
-  --class-great: #7fa7e8;          /* periwinkle */
-  --class-best: #7dcb8a;           /* spring green */
-  --class-excellent: #a9cf7e;      /* pistachio */
-  --class-good: #b8b59a;           /* sage */
-  --class-book: #c7a27c;           /* caramel */
-  --class-inaccuracy: #ebc55e;     /* honey */
-  --class-mistake: #ec9046;        /* ember orange */
-  --class-miss: #f08fb0;           /* rose pink */
-  --class-blunder: #ef5a5f;        /* scarlet */
+  /*
+   * Move classifications: bold and saturated so they pop against the wine.
+   * Each is 4.8:1 or more on every surface (so also usable as text), and the
+   * symbol (--class-icon-text) is 4.9:1 or more on each fill. On the board the
+   * badge gets a dark ring, since the fills are close to the square colours.
+   */
+  --class-brilliant: #1fd3c6;      /* aqua */
+  --class-great: #3f8cff;          /* azure */
+  --class-best: #2fc85c;           /* emerald */
+  --class-excellent: #86cc2e;      /* leaf green */
+  --class-good: #9cbf7c;           /* sage green */
+  --class-book: #b8925f;           /* tan */
+  --class-inaccuracy: #f6c21b;     /* yellow */
+  --class-mistake: #ff8a1c;        /* orange */
+  --class-miss: #ff4d7d;           /* raspberry red */
+  --class-blunder: #f23a3a;        /* scarlet */
   --class-icon-text: #1a0d10;
 
   /* Logo (also hard-coded in public/favicon.svg and the social image) */

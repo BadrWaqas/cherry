@@ -259,6 +259,16 @@
 }
 @keyframes badge-pop { from { transform: scale(0.3); opacity: 0; } }
 /* A dark halo around the arrows, so they read on both square colours and over pieces. */
+/* Showing the engine's line, not the game: a green frame round the board. */
+.board--preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  box-shadow: inset 0 0 0 3px var(--class-best);
+  border-radius: inherit;
+  pointer-events: none;
+}
 .board [id$='-board'] > svg {
   filter: drop-shadow(0 0 1px var(--arrow-outline)) drop-shadow(0 0 1.5px var(--arrow-outline));
 }
@@ -321,7 +331,30 @@
 }
 .move-info__facts { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 calc(28px + var(--space-3)); font-size: var(--font-size-sm); display: flex; flex-direction: column; gap: 2px; }
 .move-info__facts:empty { display: none; }
-.move-info__best { color: var(--color-rose); font-weight: 600; }
+.move-info__best-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--font-size-md); font-weight: 500; }
+.move-info__best { color: var(--class-best); font-weight: 700; }
+.move-info__show { min-height: var(--tap-min); padding: 0 var(--space-4) 0 var(--space-3); gap: var(--space-1); border-color: var(--class-best); font-size: var(--font-size-sm); }
+.move-info__show svg { width: 16px; height: 16px; color: var(--class-best); }
+.move-info__show--back { border-color: var(--color-border-strong); }
+.move-info__show--back svg { color: inherit; }
+
+/* The engine's best line, played out on the board */
+.best-line {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) 0 0 calc(28px + var(--space-3));
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.best-line li { padding: 1px 6px; border-radius: var(--radius-sm); color: var(--color-text-muted); }
+.best-line li.is-current { background: var(--class-best); color: var(--class-icon-text); }
+.best-line__number { margin-right: 3px; font-weight: 400; }
+.best-line li.is-current .best-line__number { font-weight: 600; }
 .move-info__provisional, .move-info__line { margin-top: var(--space-2) !important; padding-left: calc(28px + var(--space-3)); font-size: var(--font-size-sm); }
 .move-info__line { font-variant-numeric: tabular-nums; }
 

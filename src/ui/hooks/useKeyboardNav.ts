@@ -6,9 +6,11 @@ export interface NavHandlers {
   first: () => void
   last: () => void
   flip?: () => void
+  /** Escape: leave a side view (the best line) and go back to the game. */
+  exit?: () => void
 }
 
-/** ← → step through moves, Home/End (or ↑/↓) jump to the ends, F flips the board. */
+/** ← → step through moves, Home/End (or ↑/↓) jump to the ends, F flips the board, Esc goes back to the game. */
 export function useKeyboardNav(h: NavHandlers): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -23,6 +25,7 @@ export function useKeyboardNav(h: NavHandlers): void {
         ArrowDown: h.last,
         End: h.last,
         f: h.flip,
+        Escape: h.exit,
       }
       const fn = action[e.key]
       if (fn) {

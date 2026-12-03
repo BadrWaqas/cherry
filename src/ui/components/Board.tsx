@@ -14,6 +14,8 @@ export interface BoardProps {
   bestMove?: string | null
   /** Classification badge on the top-right corner of a square (the square the piece moved to). */
   badge?: { square: string; type: Classification } | null
+  /** Showing a line that wasn't played (framed, so it isn't mistaken for the game). */
+  preview?: boolean
   /** Swipe left / right on the board (touch and pen only). */
   onSwipe?: (direction: 'prev' | 'next') => void
 }
@@ -29,7 +31,7 @@ const NOTATION = { fontSize: 'clamp(9px, 2.4vw, 12px)', fontWeight: 600, fontFam
 /** A horizontal swipe has to travel this far and be clearly more sideways than up or down. */
 const SWIPE_MIN_PX = 40
 
-export function Board({ fen, orientation, playedMove, bestMove, badge, onSwipe }: BoardProps) {
+export function Board({ fen, orientation, playedMove, bestMove, badge, preview, onSwipe }: BoardProps) {
   const tokens = useThemeTokens(TOKENS)
   const animationMs = Number.parseFloat(tokens['--transition-piece']) || 0
 
@@ -56,7 +58,7 @@ export function Board({ fen, orientation, playedMove, bestMove, badge, onSwipe }
 
   return (
     <div
-      className="board"
+      className={`board${preview ? ' board--preview' : ''}`}
       onPointerDown={(e) => {
         if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
       }}

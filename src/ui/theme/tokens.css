@@ -49,7 +49,7 @@
   --board-edge: rgba(255, 236, 214, 0.05);
   --board-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
   --arrow-played: #e9a0a6;         /* rosé (cherry) ... */
-  --arrow-best: #40a862;           /* ... and green, both solid */
+  --arrow-best: #2fc85c;           /* ... and the Best green, both solid */
   --arrow-outline: rgba(18, 8, 10, 0.95); /* dark halo so arrows read on both squares and on pieces */
 
   /* Evaluation (bar and graph) */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameReview } from '../../core/review/buildReview'
 import type { GameSummary } from '../../sources/types'
 import { Board } from '../components/Board'
@@ -13,6 +13,7 @@ import { TabPanel, Tabs } from '../components/Tabs'
 import { useKeyboardNav } from '../hooks/useKeyboardNav'
 import { WIDE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import type { Settings } from '../settings'
+import { bestLine } from '../bestLine'
 import { chessComEstimate, type EstimateResult } from '../../core/accuracy/chessComEstimate'
 import type { Color } from '../../core/types'
 
@@ -61,17 +62,61 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
     ? chosen === 'summary' ? 'breakdown' : (chosen ?? 'moves')
     : chosen === 'breakdown' ? 'summary' : (chosen ?? 'summary')
 
-  const go = useCallback((p: number) => setPly(Math.max(0, Math.min(last, p))), [last])
-  const nav = useMemo(
-    () => ({
+  const current = ply > 0 ? moves[ply - 1] : null
+  // "Show best move": the engine's line from the position before the current move,
+  // played on the board. step 0 is that position, step k is after the line's k-th move.
+  const line = useMemo(() => (current ? bestLine(current) : []), [current])
+  const canShowBest = current != null && !current.facts.playedIsBest && current.classification !== 'book' && line.length > 0
+  const [preview, setPreview] = useState<{ ply: number; step: number } | null>(null)
+  const previewing = preview && preview.ply === ply && canShowBest ? { line, step: Math.min(preview.step, line.length) } : null
+  const shownLineMove = previewing && previewing.step > 0 ? line[previewing.step - 1] : null
+  const autoStep = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(autoStep.current), [])
+
+  const showBest = () => {
+    setPreview({ ply, step: 0 })
+    // Start from the position before the move, then play the best move.
+    clearTimeout(autoStep.current)
+    autoStep.current = setTimeout(() => setPreview((p) => (p?.step === 0 ? { ...p, step: 1 } : p)), 350)
+  }
+  const backToGame = useCallback(() => {
+    clearTimeout(autoStep.current)
+    setPreview(null)
+  }, [])
+
+  const go = useCallback(
+    (p: number) => {
+      backToGame()
+      setPly(Math.max(0, Math.min(last, p)))
+    },
+    [last, backToGame],
+  )
+  const lineLength = previewing ? line.length : 0
+  const nav = useMemo(() => {
+    const flip = () => setOrientation((o) => (o === 'white' ? 'black' : 'white'))
+    // While the best line is shown, the controls step through it.
+    if (lineLength > 0) {
+      const step = (to: (s: number) => number) => {
+        clearTimeout(autoStep.current)
+        setPreview((p) => p && { ...p, step: Math.max(0, Math.min(lineLength, to(p.step))) })
+      }
+      return {
+        prev: () => step((s) => s - 1),
+        next: () => step((s) => s + 1),
+        first: () => step(() => 0),
+        last: () => step(() => lineLength),
+        flip,
+        exit: backToGame,
+      }
+    }
+    return {
       prev: () => setPly((p) => Math.max(0, p - 1)),
       next: () => setPly((p) => Math.min(last, p + 1)),
       first: () => setPly(0),
       last: () => setPly(last),
-      flip: () => setOrientation((o) => (o === 'white' ? 'black' : 'white')),
-    }),
-    [last],
-  )
+      flip,
+    }
+  }, [last, lineLength, backToGame])
   useKeyboardNav(nav)
   const isRefining = refining != null
   useEffect(() => {
@@ -93,7 +138,6 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
     return { white: forSide('w'), black: forSide('b') }
   }, [review, moves, summary, game.headers.Site, settings])
 
-  const current = ply > 0 ? moves[ply - 1] : null
   const position = game.positions[ply]
   const siteName = summary.source === 'chesscom' ? 'Chess.com' : summary.source === 'lichess' ? 'Lichess' : undefined
   const subtitle = [
@@ -103,6 +147,8 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
   ]
     .filter(Boolean)
     .join(' · ')
+  // While the best line is shown, the bar shows the evaluation before the move (best play).
+  const barPly = previewing ? ply - 1 : ply
 
   const accuracy = (
     <AccuracyHero
@@ -112,6 +158,9 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
       siteName={siteName}
       estimates={estimates}
     />
+  )
+  const moveInfo = (
+    <MoveInfo move={current} preview={previewing} onShowBest={canShowBest ? showBest : undefined} onBackToGame={backToGame} />
   )
   const graph = (
     <div className="card graph-card">
@@ -167,15 +216,27 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
       <main className="review__layout">
         <section className="review__board-area" aria-label="Board">
           <div className="review__board-row">
-            <EvalBar whiteWin={whiteWin[ply]} score={evals[ply].score} orientation={orientation} />
-            <Board
-              fen={position.fen}
-              orientation={orientation}
-              playedMove={current?.move.uci ?? null}
-              bestMove={current && !current.isBook ? current.bestMove : null}
-              badge={current ? { square: current.move.to, type: current.classification } : null}
-              onSwipe={(d) => (d === 'next' ? nav.next() : nav.prev())}
-            />
+            <EvalBar whiteWin={whiteWin[barPly]} score={evals[barPly].score} orientation={orientation} />
+            {previewing && current ? (
+              <Board
+                fen={shownLineMove ? shownLineMove.fen : current.move.fenBefore}
+                orientation={orientation}
+                playedMove={shownLineMove?.uci ?? null}
+                bestMove={shownLineMove ? null : current.bestMove}
+                badge={previewing.step === 1 ? { square: line[0].to, type: 'best' } : null}
+                preview
+                onSwipe={(d) => (d === 'next' ? nav.next() : nav.prev())}
+              />
+            ) : (
+              <Board
+                fen={position.fen}
+                orientation={orientation}
+                playedMove={current?.move.uci ?? null}
+                bestMove={current && !current.isBook ? current.bestMove : null}
+                badge={current ? { square: current.move.to, type: current.classification } : null}
+                onSwipe={(d) => (d === 'next' ? nav.next() : nav.prev())}
+              />
+            )}
           </div>
           <nav className="review__controls" aria-label="Move navigation">
             <button onClick={nav.first} aria-label="First move">
@@ -194,11 +255,11 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
               <FlipIcon />
             </button>
           </nav>
-          {wide ? graph : <MoveInfo move={current} />}
+          {wide ? graph : moveInfo}
         </section>
 
         <aside className="review__side" aria-label="Review">
-          {wide && <MoveInfo move={current} />}
+          {wide && moveInfo}
           {wide && accuracy}
           <Tabs
             tabs={wide ? WIDE_TABS : PHONE_TABS}

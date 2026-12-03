@@ -35,6 +35,7 @@ interface Meta {
   depth: number
   nodes?: number | null
   multiPv?: number
+  secondLine?: string
   pool: number
   date: string
 }
@@ -49,10 +50,14 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 const f1 = (x: number | null | undefined) => (x == null || Number.isNaN(x) ? '–' : x.toFixed(1))
 const sgn = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1))
 const c = (k: Counts) => `${k.inaccuracy}/${k.mistake}/${k.blunder}`
-const isDefault = (m: Meta) => m.engine === 'lite' && !m.nodes && m.depth === 16 && (m.multiPv ?? 2) === 2
+/** Older result files have no secondLine: they used MultiPV 1 or 2 everywhere. */
+const method = (m: Meta) => m.secondLine ?? ((m.multiPv ?? 2) === 1 ? 'none' : 'multipv')
+const isDefault = (m: Meta) => m.engine === 'lite' && !m.nodes && m.depth === 16 && method(m) === 'targeted'
+const isPrevious = (m: Meta) => m.engine === 'lite' && !m.nodes && m.depth === 16 && method(m) === 'multipv'
+const methodLabel = (m: Meta) => ({ targeted: 'one line + targeted second-best', multipv: 'MultiPV 2', none: 'MultiPV 1' })[method(m)] ?? method(m)
 const label = (m: Meta) =>
-  `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, ${m.nodes ? `${(m.nodes / 1e6).toFixed(1)}M nodes` : `depth ${m.depth}`}, MultiPV ${m.multiPv ?? 2}${isDefault(m) ? ' (Cherry default)' : ''}`
-const order = (m: Meta) => (isDefault(m) ? 0 : m.nodes ? 2 : 1)
+  `Stockfish 19 ${m.engine === 'full' ? 'Full' : 'Lite'}, ${m.nodes ? `${(m.nodes / 1e6).toFixed(1)}M nodes` : `depth ${m.depth}`}, ${methodLabel(m)}${isDefault(m) ? '; Cherry default' : isPrevious(m) ? '; previous default' : ''}`
+const order = (m: Meta) => (isDefault(m) ? 0 : isPrevious(m) ? 1 : m.nodes ? 3 : 2)
 function pearson(a: number[], b: number[]): number {
   const ma = mean(a)
   const mb = mean(b)
@@ -115,17 +120,14 @@ if (lichessRuns.length > 1) {
   out.push('')
 }
 
-// ---------- Search-method experiment ----------
-// validation/results/experiments/*-targeted.json: one line per position, plus a
-// search for the best other move only where the classifier uses it.
-const expDir = `${dir}/experiments`
-const expFiles = existsSync(expDir) ? readdirSync(expDir) : []
-const loadExp = <T>(f: string) => JSON.parse(readFileSync(`${expDir}/${f}`, 'utf8')) as { meta: Meta; games: T[] }
-const expLichess = expFiles.find((f) => f.startsWith('lichess-') && f.endsWith('-targeted.json'))
-const expCc = expFiles.find((f) => f.startsWith('chesscom-') && f.endsWith('-targeted.json'))
+// ---------- Search-method change ----------
+// The previous default (two lines everywhere) against the current one (one line
+// plus a second-best search only where the classifier uses it), same games.
 const defLichess = lichessRuns.find((r) => isDefault(r.meta))
 const defCc = ccRuns.find((r) => isDefault(r.meta))
-if (expLichess && expCc && defLichess && defCc) {
+const prevLichess = lichessRuns.find((r) => isPrevious(r.meta))
+const prevCc = ccRuns.find((r) => isPrevious(r.meta))
+if (defLichess && defCc && prevLichess && prevCc) {
   const lichessStats = (g: LichessResult[]) => {
     const d = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.cherry.accuracy[sd]! - x.lichess.accuracy[sd]!))
     const players = g.flatMap((x) => (['w', 'b'] as Side[]).map((sd) => x.lichess.counts[sd].blunder === x.cherry.counts[sd].blunder))
@@ -156,24 +158,26 @@ if (expLichess && expCc && defLichess && defCc) {
     ['Players with the same number of blunders as Lichess', 4],
     ['Same best move as Lichess on moves Lichess flagged', 5],
   ] as const
-  const before = lichessStats(defLichess.games)
-  const after = lichessStats(loadExp<LichessResult>(expLichess).games)
-  const ccBefore = ccStats(defCc.games)
-  const ccAfter = ccStats(loadExp<ChessComResult>(expCc).games)
-  out.push('## Experiment: one line plus a targeted second-best search (not adopted)', '')
+  const before = lichessStats(prevLichess.games)
+  const after = lichessStats(defLichess.games)
+  const ccBefore = ccStats(prevCc.games)
+  const ccAfter = ccStats(defCc.games)
+  out.push('## Search method: one line plus a targeted second-best search (adopted 2026-12)', '')
   out.push(
     'Two lines per position (MultiPV 2) cost 2–3.6× the engine time of one line, and only "Great" (plus one Brilliant check) uses the second line. ' +
-      'The experiment searched one line everywhere, then searched all the *other* legal moves only where the classifier would use the result. ' +
-      'That cut engine time by about 40–60% on the test games, but it changes every evaluation (a one-line search is a different search), so it was validated first:',
+      'Cherry now searches one line everywhere, then searches all the *other* legal moves only where the classifier will use the result. ' +
+      'That changes every evaluation (a one-line search is a different search), so it was validated against the previous default on the original small test set below, ' +
+      'and then on larger samples with a noise margin (see "Faster final-pass settings" above):',
     '',
   )
-  out.push('| Measure | Two lines (Cherry default) | One line + targeted |', '|---|---|---|')
+  out.push('| Measure | Two lines (previous default) | One line + targeted (current) |', '|---|---|---|')
   for (const [name, i] of rows) out.push(`| ${name} | ${before[i]} | ${after[i]} |`)
   out.push(`| Mean abs diff vs Chess.com accuracy (${defCc.games.length} games) | ${ccBefore[0]} | ${ccAfter[0]} |`)
   out.push(`| Correlation with Chess.com accuracy | ${ccBefore[1]} | ${ccAfter[1]} |`, '')
   out.push(
-    'Every measure above got slightly worse, so Cherry keeps two lines for its final numbers. ' +
-      'The speed-ups that shipped (a quick first pass, refining in viewing order, fewer engines on phones, idle engines covering slow ones, saved reviews) leave every final evaluation unchanged.',
+    'On these 18 + 25 games every measure is slightly worse, which is why the change was first rejected. ' +
+      'The larger comparison (66 Lichess games, the 360-game rating-spread sample, paired bootstrap intervals) found no measure worse beyond noise except one rating band of the Chess.com-style estimate, ' +
+      'and a re-test of that band on 164 new players, with the rule fixed in advance, found no difference. The small-set gaps are consistent with sampling noise.',
     '',
   )
 }
@@ -210,7 +214,8 @@ for (const run of [...lichessRuns].sort((a, b) => order(a.meta) - order(b.meta))
 }
 
 // ---------- Layer 3 ----------
-for (const run of ccRuns.sort((a, b) => a.meta.engine.localeCompare(b.meta.engine))) {
+// Only the default setting gets the per-game table; other settings are compared above.
+for (const run of ccRuns.some((r) => isDefault(r.meta)) ? ccRuns.filter((r) => isDefault(r.meta)) : ccRuns) {
   const g = run.games
   out.push(`## Layer 3: Cherry vs Chess.com accuracy (${label(run.meta)})`, '')
   out.push(`${g.length} recent Chess.com games of the project owner that Chess.com had reviewed (its API includes the accuracy).`, '')
@@ -265,7 +270,7 @@ if (existsSync(`${dir}/chesscom-fit.json`)) {
   const enabled = fit.bands.filter((b) => b.enabled).map((b) => `${b.band[0]}–${b.band[1]}`)
   out.push('## Chess.com-style estimate', '')
   out.push(
-    `Cherry also shows a small, clearly labelled *Chess.com-style estimate* next to its main (Lichess-method) accuracy. Chess.com's formula is private, so this is a regression fitted on **${fit.games} games that Chess.com had reviewed** (${fit.rows} player results${fit.groups ? ` from ${fit.groups} sampled players` : ''}), spread evenly across Chess.com ratings 600–2500. The games were collected with \`validation/sampleChessCom.ts\` through Chess.com's public country and titled-player lists, analysed by Cherry with its default engine settings (Stockfish 19 Lite, depth 16), and fitted with \`validation/fitChessCom.ts\`.`,
+    `Cherry also shows a small, clearly labelled *Chess.com-style estimate* next to its main (Lichess-method) accuracy. Chess.com's formula is private, so this is a regression fitted on **${fit.games} games that Chess.com had reviewed** (${fit.rows} player results${fit.groups ? ` from ${fit.groups} sampled players` : ''}), spread evenly across Chess.com ratings 600–2500. The games were collected with \`validation/sampleChessCom.ts\` through Chess.com's public country and titled-player lists, analysed by Cherry with its default engine settings (Stockfish 19 Lite, depth 16, one line + targeted second-best), and fitted with \`validation/fitChessCom.ts\`.`,
     '',
   )
   out.push(

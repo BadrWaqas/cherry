@@ -3,7 +3,7 @@
  *
  *   npx tsx validation/fitChessCom.ts
  *
- * Input:  validation/results/chesscom-sample-lite-d16.json (from
+ * Input:  validation/results/chesscom-sample-lite-d16-targeted.json (from
  *         `npm run validate -- --only chesscom --chesscom-sample`)
  * Output: validation/results/chesscom-fit.json  (model comparison, per-band errors)
  *         src/config/chessComEstimate.json      (the coefficients the app uses)
@@ -18,7 +18,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { ESTIMATE_MODELS } from '../src/core/accuracy/chessComEstimate'
 
 const argv = process.argv.slice(2)
-const INPUT = argv.includes('--input') ? argv[argv.indexOf('--input') + 1] : 'validation/results/chesscom-sample-lite-d16.json'
+const INPUT = argv.includes('--input') ? argv[argv.indexOf('--input') + 1] : 'validation/results/chesscom-sample-lite-d16-targeted.json'
 /** --dry-run prints the comparison without writing the config or results. */
 const DRY_RUN = argv.includes('--dry-run')
 const BANDS: [number, number][] = [
@@ -195,7 +195,7 @@ const config = {
   minMoves: MIN_MOVES,
   ratingScale: 'chess.com',
   validRatingRanges: enabledRanges,
-  calibratedWith: { engine: (run.meta.engine as string) ?? 'lite', depth: (run.meta.depth as number) ?? 16, multiPv: (run.meta.multiPv as number) ?? 2 },
+  calibratedWith: { engine: (run.meta.engine as string) ?? 'lite', depth: (run.meta.depth as number) ?? 16, multiPv: (run.meta.multiPv as number) ?? 2, secondLine: (run.meta.secondLine as string) ?? 'multipv' },
   crossValidatedMae: round(best.overall.mae, 2),
   /** Leave-one-player-out absolute error that 80% / 90% of player results fall within. */
   crossValidatedErrorRange: { p80: round(best.overall.p80, 1), p90: round(best.overall.p90, 1) },

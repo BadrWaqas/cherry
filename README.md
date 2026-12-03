@@ -89,7 +89,7 @@ Measured with the speed-test page ([`/bench.html`](bench.html), not linked from 
 | Simulated phone (4 fast + 4 slow cores) | 17–38 s | **1.3–1.9 s** | 80 s → 86 s for all three |
 | Samsung Galaxy A54 (Chrome) | 42–95 s | **2.5–4.4 s** | 198 s → 199 s for all three |
 
-The final numbers take about as long as before, because the final analysis is deliberately unchanged: a faster search (one line plus a targeted second-best move) was tested and came out slightly less accurate, so it wasn't adopted (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the simulated phone pins the browser to 4 performance and 4 efficiency cores of the laptop; the real A54 turned out about 2.5× slower than that. On the A54, 4 engines finished the final pass slightly faster than 5 or 6 (199 s against 204 s and 212 s for all three games).
+The final-number timings in this table were measured with the earlier final pass, which searched two lines in every position. The final pass now searches one line, plus the best *other* move only where "Great" needs it. On the A54 that is estimated to bring the final numbers from 199 s to about **135 s** for the three games (41 / 35 / 59 s per game), from runs on the simulated phone scaled by the measured A54-to-simulation ratio. It was adopted only after validation found no measure worse beyond noise (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the simulated phone pins the browser to 4 performance and 4 efficiency cores of the laptop; the real A54 turned out about 2.5× slower than that. On the A54, 4 engines finished the final pass slightly faster than 5 or 6 (199 s against 204 s and 212 s for all three games).
 
 ### Win%
 
@@ -117,10 +117,10 @@ Validation shows this reproduces Lichess's accuracy exactly when given Lichess's
 Next to its main accuracy, Cherry shows a small **Chess.com-style estimate** for players with a Chess.com rating. Chess.com's formula is private, but its numbers closely follow the plain average of per-move accuracy. The estimate is a straight line fitted on 355 reviewed Chess.com games from players rated 600–2500:
 
 ```
-estimate ≈ 2.196 × (average move accuracy) − 117.9      (kept between 0 and 100)
+estimate ≈ 2.192 × (average move accuracy) − 118.4      (kept between 0 and 100)
 ```
 
-Tested on players the fit never saw, it is about **3 points** from Chess.com's own number on average, in every rating band. Single games vary more: 80% are within 5 points, 90% within 7, and the worst miss in the sample was 14, so the app's tooltip says "usually within 5 points … but sometimes more" rather than quoting the average. Lichess's method is 5–10 points away, mainly because its harmonic mean punishes a single blunder much harder. The estimate is only shown where it was tested: Chess.com ratings 600–2500, at least 10 moves, and the default engine settings. The coefficients and valid ranges live in [`src/config/chessComEstimate.json`](src/config/chessComEstimate.json), and the fitting scripts are in `validation/` (see the report).
+Tested on players the fit never saw, it is about **3 points** from Chess.com's own number on average, in every rating band. Single games vary more: 80% are within 5 points, 90% within 7, and the worst miss in the sample was 26 (one 16-move game), so the app's tooltip says "usually within 5 points … but sometimes more" rather than quoting the average. Lichess's method is 5–10 points away, mainly because its harmonic mean punishes a single blunder much harder. The estimate is only shown where it was tested: Chess.com ratings 600–2500, at least 10 moves, and the default engine settings. The coefficients and valid ranges live in [`src/config/chessComEstimate.json`](src/config/chessComEstimate.json), and the fitting scripts are in `validation/` (see the report).
 
 ### Move classification
 
@@ -156,12 +156,12 @@ Correctness matters more than looks here, so Cherry is checked against real game
 | Check | Result |
 |---|---|
 | Lichess's own evals through Cherry's maths (18 games, 36 players) | Accuracy matches Lichess for **35/36** players after rounding (36/36 with Lichess's stored start eval), and all **222/222** Lichess judgments are reproduced with the same severity |
-| Cherry's engine vs Lichess's analysis (Lite, depth 16) | Accuracy differs by **2.1** points on average, with no bias (−0.1). Inaccuracies/mistakes/blunders total 95/42/84 against Lichess's 100/37/85 |
+| Cherry's engine vs Lichess's analysis (Lite, depth 16, one line + targeted second-best) | Accuracy differs by **2.5** points on average over the 18 games (2.2 over a larger set of 66), with little bias (+0.5). Inaccuracies/mistakes/blunders total 95/43/81 against Lichess's 100/37/85 |
 | Same, with Lichess's own engine settings (Full, 1M nodes) | Titled games within **0.7** points; inaccuracy and blunder totals identical to Lichess (100 and 85). Club games read about 2.6 low because Stockfish 19 scales big advantages differently from Lichess's older engine |
-| Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.71 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
+| Cherry vs Chess.com accuracy (25 reviewed games) | r = 0.69 and no overall bias, but large gaps when a player made one disastrous move: Lichess's harmonic mean punishes that much harder than Chess.com does |
 | Chess.com-style estimate (355 reviewed games, ratings 600–2500) | About **3 points** from Chess.com on average in every rating band, tested on players the fit never saw; 80% of results within 5 points, 90% within 7 |
 | Determinism | Re-running the same games gives identical numbers, whatever the number of parallel engines |
-| One line + targeted second-best search (a faster search, tested and not adopted) | Every measure came out slightly worse (e.g. accuracy gap to Lichess 2.14 → 2.49, Chess.com correlation 0.713 → 0.685), so Cherry keeps two lines for its final numbers |
+| Final search: one line + targeted second-best vs two lines everywhere | About a third faster. On the small set every measure was slightly worse (accuracy gap to Lichess 2.14 → 2.49), so it was tested properly: on 66 Lichess games and the 360-game sample, with a paired bootstrap noise margin, nothing was worse beyond noise except one rating band of the estimate, and a re-test of that band on 164 new players, with the rule fixed in advance, showed no difference (+0.02, interval −0.31 to +0.31). Adopted |
 
 Reproduce it with:
 

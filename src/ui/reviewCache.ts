@@ -10,7 +10,8 @@ import type { Settings } from './settings'
  * Bump ANALYSIS_VERSION whenever the engine output for the same settings
  * changes (engine build, search method), so old saves are ignored.
  */
-export const ANALYSIS_VERSION = 1
+// 2: the final pass switched from two lines (MultiPV 2) to one line + targeted second-best.
+export const ANALYSIS_VERSION = 2
 
 const DB_NAME = 'cherry'
 const STORE = 'evals'

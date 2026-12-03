@@ -1,9 +1,9 @@
 /**
  * Speed test page (bench.html): not linked from the app. Runs the old
- * analysis (the old engine count, no quick pass) and the new one (quick pass,
- * then the same final analysis with the new engine count and idle engines
- * covering slow ones) on the same games, so a real phone can report
- * before/after numbers. `?run=quick|full` starts it
+ * analysis (the old engine count, no quick pass, two lines per position) and
+ * the new one (quick pass, then one line + targeted second-best with the new
+ * engine count and idle engines covering slow ones) on the same games, so a
+ * real phone can report before/after numbers. `?run=quick|full` starts it
  * automatically; the text result is also left in `window.__benchResult`.
  */
 import { parseGame } from '../core/chess/pgn'
@@ -16,7 +16,7 @@ import { BENCH_GAMES } from './games'
 const DEPTH = 16
 const cores = navigator.hardwareConcurrency || 2
 const mobile = isMobileDevice()
-/** What Cherry ran before this change: up to 6 engines, no quick pass. */
+/** What Cherry ran before the speed work: up to 6 engines, no quick pass, two lines per position. */
 const OLD_ENGINES = Math.max(1, Math.min(cores - 1, 6))
 const NEW_ENGINES = chooseEngine('lite').workers
 
@@ -69,7 +69,7 @@ async function runConfig(game: ParsedGame, c: Config, url: string) {
     }
     await analyzeGame(game, engines, { depth: QUICK_DEPTH, secondLine: 'none' })
     const quick = performance.now() - t0
-    const evals = await analyzeGame(game, engines, { depth: DEPTH, secondLine: 'multipv', hedge: true })
+    const evals = await analyzeGame(game, engines, { depth: DEPTH, secondLine: 'targeted', hedge: true })
     return { startup, quick, final: performance.now() - t0, evals }
   } finally {
     engines.forEach((e) => e.dispose())
@@ -112,15 +112,18 @@ async function run(full: boolean) {
         )
         const t = totals.get(c.label) ?? { quick: 0, final: 0 }
         totals.set(c.label, { quick: t.quick + (quickAt ?? finalAt), final: t.final + finalAt })
-        const fp = fingerprint(r.evals)
-        if (reference == null) reference = fp
-        else if (fp !== reference) sameResults = false
+        // The search method changed, so only the "after" runs must agree with each other.
+        if (c.method === 'new') {
+          const fp = fingerprint(r.evals)
+          if (reference == null) reference = fp
+          else if (fp !== reference) sameResults = false
+        }
       }
     }
     log('')
     log(`Totals over ${games.length} game(s):`)
     for (const [label, t] of totals) log(`  ${label.padEnd(26)} first view ${s(t.quick)} · final ${s(t.final)}`)
-    log(`Same final results before and after, whatever the engine count: ${sameResults ? 'yes' : 'NO'}`)
+    log(`Same final results whatever the engine count: ${sameResults ? 'yes' : 'NO'}`)
     log(`Page hidden during the test: ${hidden ? 'YES (times are not reliable, please run it again)' : 'no'}`)
     log(`Took ${Math.round((Date.now() - started) / 1000)} s in all.`)
     status.textContent = 'Done. Tap “Copy results” and send them over.'

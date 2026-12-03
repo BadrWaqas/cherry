@@ -43,7 +43,7 @@ export interface EstimateConfig {
   coefficients: number[]
   minMoves: number
   validRatingRanges: number[][]
-  calibratedWith: { engine: string; depth: number; multiPv: number }
+  calibratedWith: { engine: string; depth: number; multiPv: number; secondLine?: string }
   crossValidatedMae: number | null
   /** Cross-validated absolute error that 80% / 90% of player results fall within. */
   crossValidatedErrorRange?: { p80: number; p90: number } | null

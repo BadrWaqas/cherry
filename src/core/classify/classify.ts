@@ -14,7 +14,7 @@ export interface ClassifyInput {
   after: Score
   /** Engine's best move in the position before (UCI). */
   bestMove: string | null
-  /** White-POV score of the engine's second-best line, if MultiPV ≥ 2 found one. */
+  /** White-POV score of the engine's second-best move, if one was searched (targeted search or MultiPV 2). */
   secondBest: Score | null
   /** The move is inside the opening book (and so were all earlier moves). */
   isBook: boolean

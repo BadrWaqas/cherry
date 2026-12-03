@@ -131,7 +131,7 @@ export function useAnalysis() {
       }
       const run = startAnalysis(game, engines, {
         depth: settings.depth,
-        secondLine: 'multipv', // the validated setting: final numbers are exactly as before
+        secondLine: 'targeted', // one line + a second-best search only where the classifier needs it (validation/REPORT.md)
         hedge: true,
         order: quick ? finalPassOrder(quick) : undefined,
         signal: ctrl.signal,

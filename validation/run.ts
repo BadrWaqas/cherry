@@ -49,8 +49,8 @@ const CC_SAMPLE = args.has('chesscom-sample')
 const CC_SAMPLE_FILE = args.get('chesscom-sample-file') ?? 'validation/cache/cc-sample.json'
 const LI_GAMES = Number(args.get('lichess-games') ?? 18)
 const NODES = args.has('nodes') ? Number(args.get('nodes')) : undefined
-/** How the second-best move is found: multipv (two lines everywhere, Cherry's default), targeted (experiment) or none. */
-const SECOND_LINE = (args.get('second-line') ?? (args.get('multipv') === '1' ? 'none' : 'multipv')) as SecondLine
+/** How the second-best move is found: targeted (Cherry's default), multipv (two lines everywhere, the previous default) or none. */
+const SECOND_LINE = (args.get('second-line') ?? (args.get('multipv') === '1' ? 'none' : args.get('multipv') === '2' ? 'multipv' : 'targeted')) as SecondLine
 const MULTIPV = SECOND_LINE === 'multipv' ? 2 : 1
 const LICHESS_FILE = args.get('lichess-file') ?? 'validation/cache/lichess-games.json'
 /** Extra name for the result files (e.g. "large" for the larger Lichess set). */

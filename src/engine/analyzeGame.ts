@@ -26,11 +26,12 @@ export interface PositionEval {
 /**
  * How the second-best move is found. The classifier only needs it for "Great"
  * (and Brilliant's "already winning" check):
- * - 'multipv': two lines everywhere (MultiPV 2). Cherry's final analysis.
  * - 'targeted': one line, then, only where the classifier will look at it, a
- *   search of all the other legal moves. 40–60% less engine time, but every
- *   eval changes and validation came out slightly worse (validation/REPORT.md),
- *   so it is kept for experiments only.
+ *   search of all the other legal moves. Cherry's final analysis: about a third
+ *   less engine time than two lines everywhere, and no measure worse beyond
+ *   noise in validation (validation/REPORT.md).
+ * - 'multipv': two lines everywhere (MultiPV 2). The final analysis until
+ *   2026-12; kept as the reference it was validated against.
  * - 'none': one line only (the quick first pass).
  */
 export type SecondLine = 'targeted' | 'multipv' | 'none'

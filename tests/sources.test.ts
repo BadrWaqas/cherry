@@ -55,6 +55,21 @@ describe('Chess.com source', () => {
     expect(games.map((g) => g.url)).toEqual(['nov-2', 'nov-1', 'oct-2'])
   })
 
+  it('keeps reading back until enough games pass the filter', async () => {
+    const base = 'https://api.chess.com/pub/player/someone/games'
+    const fetchFn = fakeFetch({
+      [`${base}/archives`]: { archives: [`${base}/2026/09`, `${base}/2026/10`, `${base}/2026/11`] },
+      [`${base}/2026/11`]: { games: [ccGame({ url: 'nov-1', time_class: 'rapid' }), ccGame({ url: 'nov-2' })] },
+      [`${base}/2026/10`]: { games: [ccGame({ url: 'oct-1', time_class: 'rapid' })] },
+      [`${base}/2026/09`]: { games: [ccGame({ url: 'sep-1', time_class: 'rapid' })] },
+    })
+    const rapid = (g: { speed: string | null }) => g.speed === 'rapid'
+    const games = await fetchChessComGames('Someone', 2, { fetchFn }, { filter: rapid })
+    expect(games.map((g) => g.url)).toEqual(['nov-1', 'oct-1'])
+    const limited = await fetchChessComGames('Someone', 5, { fetchFn }, { filter: rapid, maxMonths: 1 })
+    expect(limited.map((g) => g.url)).toEqual(['nov-1'])
+  })
+
   it('reports unknown users and bad usernames clearly', async () => {
     await expect(fetchChessComGames('nobody', 5, { fetchFn: fakeFetch({}) })).rejects.toThrow(/not found/)
     await expect(fetchChessComGames('bad name!', 5)).rejects.toBeInstanceOf(SourceError)
@@ -90,6 +105,19 @@ describe('Lichess source', () => {
     const ndjson = [game, { ...game, id: 'efgh5678' }].map((g) => JSON.stringify(g)).join('\n') + '\n'
     const games = await fetchLichessGames('Wplayer', 2, { fetchFn: fakeFetch({ 'https://lichess.org/api/games/user/Wplayer': ndjson }) })
     expect(games.map((g) => g.id)).toEqual(['abcd1234', 'efgh5678'])
+  })
+
+  it('asks for clocks, colour and time controls only when told to', async () => {
+    const urls: string[] = []
+    const fetchFn = (async (input: RequestInfo | URL) => {
+      urls.push(String(input))
+      return new Response(`${JSON.stringify(game)}\n`, { status: 200 })
+    }) as typeof fetch
+    await fetchLichessGames('Wplayer', 5, { fetchFn })
+    await fetchLichessGames('Wplayer', 50, { fetchFn }, { clocks: true, color: 'black', perfType: 'blitz' })
+    const [plain, stats] = urls.map((u) => new URL(u).searchParams)
+    expect([plain.get('clocks'), plain.get('color'), plain.get('perfType'), plain.get('max')]).toEqual(['false', null, null, '5'])
+    expect([stats.get('clocks'), stats.get('color'), stats.get('perfType'), stats.get('max')]).toEqual(['true', 'black', 'blitz', '50'])
   })
 })
 

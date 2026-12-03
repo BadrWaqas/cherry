@@ -49,8 +49,15 @@ export function fromChessComGame(g: ChessComGame): GameSummary {
   }
 }
 
+export interface ChessComQuery {
+  /** Only keep games this returns true for (e.g. one time control or colour). */
+  filter?: (game: GameSummary) => boolean
+  /** How many monthly archives to read back at most (default 6). */
+  maxMonths?: number
+}
+
 /** Fetches the player's most recent games (newest first), reading back month by month. */
-export async function fetchChessComGames(username: string, count = 20, opts: FetchOptions = {}): Promise<GameSummary[]> {
+export async function fetchChessComGames(username: string, count = 20, opts: FetchOptions = {}, query: ChessComQuery = {}): Promise<GameSummary[]> {
   const user = username.trim().toLowerCase()
   if (!/^[a-z0-9_-]{2,40}$/.test(user)) throw new SourceError('That doesn’t look like a Chess.com username.')
   const get = (url: string) => getJson(url, opts)
@@ -60,9 +67,9 @@ export async function fetchChessComGames(username: string, count = 20, opts: Fet
   if (months.length === 0) throw new SourceError(`No games found for “${username}” on Chess.com.`)
 
   const games: GameSummary[] = []
-  for (const month of months.slice(0, 6)) {
+  for (const month of months.slice(0, query.maxMonths ?? 6)) {
     const data = (await get(month)) as { games?: ChessComGame[] }
-    const list = (data.games ?? []).map(fromChessComGame).reverse()
+    const list = (data.games ?? []).map(fromChessComGame).reverse().filter((g) => query.filter?.(g) ?? true)
     games.push(...list)
     if (games.length >= count) break
   }

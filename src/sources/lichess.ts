@@ -76,6 +76,10 @@ export interface LichessQuery {
   /** Include per-move evals/judgments and accuracy. */
   withAnalysis?: boolean
   perfType?: string
+  /** Only games played with this colour. */
+  color?: 'white' | 'black'
+  /** Include [%clk] clock comments in the PGN. */
+  clocks?: boolean
 }
 
 /** Fetches raw Lichess games for a user (newest first). */
@@ -85,7 +89,7 @@ export async function fetchLichessRaw(username: string, query: LichessQuery = {}
   const params = new URLSearchParams({
     max: String(query.max ?? 20),
     pgnInJson: 'true',
-    clocks: 'false',
+    clocks: query.clocks ? 'true' : 'false',
     opening: 'true',
   })
   if (query.analysed) params.set('analysed', 'true')
@@ -96,6 +100,7 @@ export async function fetchLichessRaw(username: string, query: LichessQuery = {}
     params.set('evals', 'false')
   }
   if (query.perfType) params.set('perfType', query.perfType)
+  if (query.color) params.set('color', query.color)
 
   const f = opts.fetchFn ?? fetch
   let res: Response
@@ -121,8 +126,13 @@ export async function fetchLichessRaw(username: string, query: LichessQuery = {}
     .map((l) => JSON.parse(l) as LichessGame)
 }
 
-export async function fetchLichessGames(username: string, count = 20, opts: FetchOptions = {}): Promise<GameSummary[]> {
-  const games = await fetchLichessRaw(username, { max: count }, opts)
+export async function fetchLichessGames(
+  username: string,
+  count = 20,
+  opts: FetchOptions = {},
+  query: Omit<LichessQuery, 'max'> = {},
+): Promise<GameSummary[]> {
+  const games = await fetchLichessRaw(username, { ...query, max: count }, opts)
   if (games.length === 0) throw new SourceError(`No games found for “${username}” on Lichess.`)
   return games.map(fromLichessGame)
 }

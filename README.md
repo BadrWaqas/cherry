@@ -9,7 +9,18 @@ Paste a PGN or pick a recent game from Chess.com or Lichess, and Cherry analyses
 - an eval bar, a clickable eval graph and arrows for the move played and the engine's best move
 - a summary with counts, the opening name and the key moments to jump to
 
-> **Status:** stage 1 (engine, analysis and a plain, working UI). The cherry-red design, mobile layout, plain-English explanations, optional local-AI explanations and "retry the move" mode are planned next.
+> **Status:** the engine, the analysis and the dark cherry design are done, on desktop and phone. Plain-English explanations, optional local-AI explanations and a "retry the move" mode are planned next.
+
+<p align="center">
+  <img src="docs/screenshots/review-desktop.png" alt="Cherry's review screen on a laptop: the board with a rose arrow for the move played and a green arrow for the engine's best move, the eval bar and graph, each player's accuracy and the move list" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Cherry's home screen: the cherry logo, tabs to paste a PGN or load Chess.com or Lichess games, and folded-away settings" width="62%">
+  &nbsp;
+  <img src="docs/screenshots/review-phone.png" alt="Cherry's review screen on a phone: the board fills the width with the eval bar above it, the verdict for the current move, section tabs and a sticky bar of move buttons" width="27%">
+</p>
+
+<sub>Screenshots show a public Lichess game ([8J4hVkQd](https://lichess.org/8J4hVkQd)).</sub>
 
 ## Run it locally
 
@@ -179,6 +190,8 @@ There are also about 130 unit tests covering mate scores, checkmate and stalemat
 - [Stockfish](https://stockfishchess.org/) and the [stockfish.js](https://github.com/nmrugg/stockfish.js) WebAssembly build (GPL-3.0)
 - [Lichess](https://lichess.org): the win%, accuracy and judgment formulas ([lila](https://github.com/lichess-org/lila), AGPL-3.0; the formulas are reimplemented here) and the [chess-openings](https://github.com/lichess-org/chess-openings) dataset (CC0)
 - [chess.js](https://github.com/jhlywa/chess.js) for rules and PGN parsing, [react-chessboard](https://github.com/Clariity/react-chessboard) for the board
+- The chess pieces are the "cburnett" set by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), bundled with react-chessboard. They're offered under GFDL, CC BY-SA 3.0, BSD or GPL 2+, and Cherry uses them under **GPL 2 or later** ([source](https://commons.wikimedia.org/wiki/File:Chess_klt45.svg))
+- Fonts: [Fraunces](https://github.com/undercasetype/Fraunces) by Undercase Type and [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy, both under the SIL Open Font License 1.1, self-hosted via [Fontsource](https://fontsource.org). The wordmark is Fraunces Italic, converted to an outline
 - The Chess.com and Lichess public APIs for importing games
 
 Cherry is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)), because it ships Stockfish.

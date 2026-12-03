@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react'
-import { Chessboard, defaultArrowOptions } from 'react-chessboard'
+import { Chessboard } from 'react-chessboard'
 import { parseUci } from '../../core/chess/notation'
 import type { Classification } from '../../core/classify/types'
 import { useThemeTokens } from '../hooks/useThemeToken'
+import { ARROW_OPTIONS, BOARD_LOOK, TOKENS } from './boardLook'
 import { ClassIcon } from './ClassIcon'
 
 export interface BoardProps {
@@ -19,14 +20,6 @@ export interface BoardProps {
   /** Swipe left / right on the board (touch and pen only). */
   onSwipe?: (direction: 'prev' | 'next') => void
 }
-
-const TOKENS = ['--arrow-played', '--arrow-best', '--transition-piece'] as const
-
-// Solid arrows: the library's default 65% opacity washes them out on the light squares.
-// The dark outline that keeps them visible on every square is a CSS drop-shadow (app.css).
-const ARROW_OPTIONS = { ...defaultArrowOptions, opacity: 1, activeOpacity: 0.85 }
-
-const NOTATION = { fontSize: 'clamp(9px, 2.4vw, 12px)', fontWeight: 600, fontFamily: 'var(--font-sans)' } as const
 
 /** A horizontal swipe has to travel this far and be clearly more sideways than up or down. */
 const SWIPE_MIN_PX = 40
@@ -85,12 +78,7 @@ export function Board({ fen, orientation, playedMove, bestMove, badge, preview, 
           clearArrowsOnPositionChange: true,
           animationDurationInMs: animationMs,
           showAnimations: animationMs > 0,
-          darkSquareStyle: { backgroundColor: 'var(--board-dark)' },
-          lightSquareStyle: { backgroundColor: 'var(--board-light)' },
-          darkSquareNotationStyle: { color: 'var(--board-coord-on-dark)' },
-          lightSquareNotationStyle: { color: 'var(--board-coord-on-light)' },
-          alphaNotationStyle: { ...NOTATION, position: 'absolute', bottom: 1, right: 4, userSelect: 'none' },
-          numericNotationStyle: { ...NOTATION, position: 'absolute', top: 2, left: 3, userSelect: 'none' },
+          ...BOARD_LOOK,
         }}
       />
       {badge && <SquareBadge key={`${fen}|${badge.square}`} {...badge} orientation={orientation} />}
@@ -103,7 +91,7 @@ export function Board({ fen, orientation, playedMove, bestMove, badge, preview, 
  * neighbouring squares can't cover it and it can overhang the square's corner
  * (CSS keeps it inside the board on the edge files and ranks).
  */
-function SquareBadge({ square, type, orientation }: { square: string; type: Classification; orientation: 'white' | 'black' }) {
+export function SquareBadge({ square, type, orientation }: { square: string; type: Classification; orientation: 'white' | 'black' }) {
   const file = square.charCodeAt(0) - 97
   const rank = Number(square[1])
   const col = orientation === 'white' ? file : 7 - file

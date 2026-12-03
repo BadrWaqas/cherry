@@ -44,6 +44,8 @@
   --board-light: #e8d2bc;          /* almond cream */
   --board-dark: #8a5a5d;           /* aged rosewood: black pieces 3.7:1, white 5.7:1 */
   --board-highlight: rgba(232, 168, 80, 0.55);
+  --board-hint: rgba(224, 164, 88, 0.35);   /* retry hint: the piece to move */
+  --board-target: rgba(42, 20, 24, 0.38);   /* retry: dots on the squares a piece can go to */
   --board-coord-on-light: #8a5a5d;
   --board-coord-on-dark: #e8d2bc;
   --board-edge: rgba(255, 236, 214, 0.05);

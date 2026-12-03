@@ -3,7 +3,7 @@ import { formatScore } from '../../core/eval/score'
 import type { MoveReview } from '../../core/review/buildReview'
 import type { LineMove } from '../bestLine'
 import { ClassIcon } from './ClassIcon'
-import { BackIcon, NextIcon } from './Icons'
+import { BackIcon, NextIcon, RetryIcon } from './Icons'
 
 interface Props {
   move: MoveReview | null
@@ -12,10 +12,12 @@ interface Props {
   /** Plays the best move (and then the engine's line) on the board; offered when the move wasn't the best. */
   onShowBest?: () => void
   onBackToGame?: () => void
+  /** Try another move in the position before (offered for Inaccuracies, Mistakes, Misses and Blunders). */
+  onRetry?: () => void
 }
 
 /** Verdict for the move that led to the current position. */
-export function MoveInfo({ move, preview, onShowBest, onBackToGame }: Props) {
+export function MoveInfo({ move, preview, onShowBest, onBackToGame, onRetry }: Props) {
   if (!move) {
     return (
       <div className="card move-info move-info--start">
@@ -49,20 +51,28 @@ export function MoveInfo({ move, preview, onShowBest, onBackToGame }: Props) {
               {ratedTop ? 'Engine’s top choice was ' : 'Best was '}
               <span className="move-info__best">{move.bestMoveSan}</span>
             </span>
-            {/* The same spot toggles back, so it's always right under the board on phones. */}
-            {preview ? (
-              <button className="move-info__show move-info__show--back" onClick={onBackToGame}>
-                <BackIcon />
-                Back to game
-              </button>
-            ) : (
-              onShowBest && (
-                <button className="move-info__show" onClick={onShowBest}>
-                  <NextIcon />
-                  Show best move
+            <span className="move-info__buttons">
+              {onRetry && !preview && (
+                <button className="move-info__show move-info__retry" onClick={onRetry}>
+                  <RetryIcon />
+                  Retry
                 </button>
-              )
-            )}
+              )}
+              {/* The same spot toggles back, so it's always right under the board on phones. */}
+              {preview ? (
+                <button className="move-info__show move-info__show--back" onClick={onBackToGame}>
+                  <BackIcon />
+                  Back to game
+                </button>
+              ) : (
+                onShowBest && (
+                  <button className="move-info__show" onClick={onShowBest}>
+                    <NextIcon />
+                    Show best move
+                  </button>
+                )
+              )}
+            </span>
           </li>
         )}
         {facts.deliversMate && <li>Checkmate.</li>}

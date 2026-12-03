@@ -565,3 +565,36 @@
   .review__panel > .card:first-child { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   .review__panel > .opening { flex: none; }
 }
+
+/* ---------- Retry and practice entry points (the rest is in stats.css, loaded with them) ---------- */
+.move-info__buttons { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.move-info__retry { border-color: var(--color-ember); }
+.move-info__retry svg { color: var(--color-ember); }
+
+.board--play { touch-action: none; }
+
+.practice-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); }
+.practice-prompt__text { flex: 1 1 14rem; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-sm); }
+.practice-prompt__text b { font-size: var(--font-size-md); }
+.practice-prompt__toggle { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); font-size: var(--font-size-sm); cursor: pointer; }
+.practice-prompt__toggle input { min-height: 0; width: 20px; height: 20px; accent-color: var(--color-accent); }
+.practice-prompt > button { flex: 0 0 auto; }
+.practice-prompt > button svg { width: 18px; height: 18px; }
+
+/* ---------- Home: My stats entry ---------- */
+.home__stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  border-color: var(--color-border);
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 400;
+}
+.home__stats-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--color-wine); color: var(--color-ember); }
+.home__stats-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home__stats-text b { font-weight: 600; }
+.home__stats-text .muted { font-size: var(--font-size-sm); }

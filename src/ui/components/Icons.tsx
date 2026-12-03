@@ -67,3 +67,19 @@ export const SoundOffIcon = () => (
     <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </Svg>
 )
+export const RetryIcon = () => (
+  <Svg size={18}>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+)
+export const TargetIcon = () => (
+  <Svg size={20}>
+    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+    <circle cx="12" cy="12" r="3" fill="currentColor" />
+  </Svg>
+)
+export const ChartIcon = () => (
+  <Svg size={20}>
+    <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+  </Svg>
+)

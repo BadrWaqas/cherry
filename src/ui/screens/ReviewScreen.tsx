@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameReview } from '../../core/review/buildReview'
 import type { GameSummary } from '../../sources/types'
 import { Board } from '../components/Board'
@@ -16,7 +16,9 @@ import type { Settings } from '../settings'
 import { bestLine } from '../bestLine'
 import { loadSoundOn, playSound, saveSoundOn, soundForSan } from '../sound'
 import { chessComEstimate, type EstimateResult } from '../../core/accuracy/chessComEstimate'
+import { canRetry, practiceTargets, targetFromReview, type RetryTarget } from '../../core/retry/retry'
 import type { Color } from '../../core/types'
+import { PracticePrompt } from '../components/PracticePrompt'
 
 interface Props {
   review: GameReview
@@ -31,6 +33,10 @@ interface Props {
   onFocus?: (ply: number) => void
   /** Player to orient the board towards (account imports). */
   username?: string
+  /** Open at this move (e.g. from My stats). */
+  initialPly?: number
+  /** Where the back button goes ("New game" by default). */
+  backLabel?: string
   onBack: () => void
 }
 
@@ -49,10 +55,15 @@ const WIDE_TABS = [
   ['moments', 'Key moments'],
 ] as const
 
-export function ReviewScreen({ review, summary, engine, settings, refining, refineError, onFocus, username, onBack }: Props) {
+// Retry and practice load on first use.
+const Trainer = lazy(() => import('../components/Trainer').then((m) => ({ default: m.Trainer })))
+
+const NO_NAV = { prev: () => {}, next: () => {}, first: () => {}, last: () => {} }
+
+export function ReviewScreen({ review, summary, engine, settings, refining, refineError, onFocus, username, initialPly, backLabel = 'New game', onBack }: Props) {
   const { game, moves, whiteWin, evals } = review
   const last = moves.length
-  const [ply, setPly] = useState(0)
+  const [ply, setPly] = useState(() => Math.max(0, Math.min(last, initialPly ?? 0)))
   const [orientation, setOrientation] = useState<'white' | 'black'>(() =>
     username && game.black.toLowerCase() === username.toLowerCase() ? 'black' : 'white',
   )
@@ -118,7 +129,10 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
       flip,
     }
   }, [last, lineLength, backToGame])
-  useKeyboardNav(nav)
+  // Retry one move, or practise every mistake of the player at the bottom of the board.
+  const [training, setTraining] = useState<{ mode: 'single' | 'practice'; targets: RetryTarget[] } | null>(null)
+  const [withInaccuracies, setWithInaccuracies] = useState(false)
+  useKeyboardNav(training ? NO_NAV : nav)
 
   // Move sounds: the move's own sound going forward or jumping to a move, a plain
   // one stepping back. Nothing when only the analysis updates.
@@ -178,9 +192,47 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
       estimates={estimates}
     />
   )
+  const retryable = current != null && !current.provisional && canRetry(current.classification)
   const moveInfo = (
-    <MoveInfo move={current} preview={previewing} onShowBest={canShowBest ? showBest : undefined} onBackToGame={backToGame} />
+    <MoveInfo
+      move={current}
+      preview={previewing}
+      onShowBest={canShowBest ? showBest : undefined}
+      onBackToGame={backToGame}
+      onRetry={retryable ? () => setTraining({ mode: 'single', targets: [targetFromReview(review, ply, settings.depth, summary.id)] }) : undefined}
+    />
   )
+  const myColor: Color = orientation === 'white' ? 'w' : 'b'
+  const practice = review.provisional ? [] : practiceTargets(review, myColor, settings.depth, { includeInaccuracies: withInaccuracies, gameId: summary.id })
+  const isMe = username != null && game[orientation].toLowerCase() === username.toLowerCase()
+  const practicePrompt = (
+    <PracticePrompt
+      count={practice.length}
+      waiting={review.provisional === true}
+      who={isMe ? 'my' : `${orientation === 'white' ? 'White' : 'Black'}’s`}
+      withInaccuracies={withInaccuracies}
+      onToggleInaccuracies={setWithInaccuracies}
+      onStart={() => setTraining({ mode: 'practice', targets: practice })}
+    />
+  )
+
+  if (training) {
+    return (
+      <Suspense fallback={null}>
+      <Trainer
+        targets={training.targets}
+        mode={training.mode}
+        title={training.mode === 'single' ? 'Retry the move' : 'Practice my mistakes'}
+        backLabel="Back to review"
+        strengthOf={() => settings.strength}
+        onExit={(t) => {
+          setTraining(null)
+          if (t) go(t.ply)
+        }}
+      />
+      </Suspense>
+    )
+  }
   const graph = (
     <div className="card graph-card">
       <EvalGraph whiteWin={whiteWin} moves={moves} ply={ply} onSelect={go} />
@@ -190,15 +242,17 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
   return (
     <div className="review">
       <header className="review__top">
-        <button className="review__back" onClick={onBack} aria-label="New game">
+        <button className="review__back" onClick={onBack} aria-label={backLabel}>
           <span className="review__back-icon">
             <BackIcon />
           </span>
-          <span className="review__back-plus">
-            <PlusIcon />
-          </span>
+          {backLabel === 'New game' && (
+            <span className="review__back-plus">
+              <PlusIcon />
+            </span>
+          )}
           <span className="review__back-label" aria-hidden="true">
-            New game
+            {backLabel}
           </span>
         </button>
         <span className="review__brand" aria-hidden="true">
@@ -302,6 +356,7 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
                 {accuracy}
                 {graph}
                 <Breakdown review={review} />
+                {practicePrompt}
               </>
             )}
             {section === 'moves' && (
@@ -310,7 +365,12 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
               </div>
             )}
             {section === 'breakdown' && <Breakdown review={review} />}
-            {section === 'moments' && <KeyMoments review={review} onJump={go} />}
+            {section === 'moments' && (
+              <>
+                <KeyMoments review={review} onJump={go} />
+                {practicePrompt}
+              </>
+            )}
           </TabPanel>
         </aside>
       </main>

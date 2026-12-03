@@ -173,6 +173,7 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
               orientation={orientation}
               playedMove={current?.move.uci ?? null}
               bestMove={current && !current.isBook ? current.bestMove : null}
+              badge={current ? { square: current.move.to, type: current.classification } : null}
               onSwipe={(d) => (d === 'next' ? nav.next() : nav.prev())}
             />
           </div>

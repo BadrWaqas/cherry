@@ -5,7 +5,7 @@ import { CLASSIFICATION_LABEL, type Classification } from '../../core/classify/t
  * Round badge for a move classification: the --class-* colour plus a distinct
  * symbol drawn in --class-icon-text, so the meaning never rests on colour alone.
  */
-export function ClassIcon({ type, size = 'sm' }: { type: Classification; size?: 'sm' | 'md' | 'lg' }) {
+export function ClassIcon({ type, size = 'sm' }: { type: Classification; size?: 'sm' | 'md' | 'lg' | 'fill' }) {
   return (
     <svg
       className={`class-icon class-icon--${size}`}

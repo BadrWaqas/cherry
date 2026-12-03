@@ -1,7 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { Chessboard, defaultArrowOptions } from 'react-chessboard'
 import { parseUci } from '../../core/chess/notation'
+import type { Classification } from '../../core/classify/types'
 import { useThemeTokens } from '../hooks/useThemeToken'
+import { ClassIcon } from './ClassIcon'
 
 export interface BoardProps {
   fen: string
@@ -10,6 +12,8 @@ export interface BoardProps {
   playedMove?: string | null
   /** What the engine preferred instead (UCI): green arrow. */
   bestMove?: string | null
+  /** Classification badge on the top-right corner of a square (the square the piece moved to). */
+  badge?: { square: string; type: Classification } | null
   /** Swipe left / right on the board (touch and pen only). */
   onSwipe?: (direction: 'prev' | 'next') => void
 }
@@ -25,7 +29,7 @@ const NOTATION = { fontSize: 'clamp(9px, 2.4vw, 12px)', fontWeight: 600, fontFam
 /** A horizontal swipe has to travel this far and be clearly more sideways than up or down. */
 const SWIPE_MIN_PX = 40
 
-export function Board({ fen, orientation, playedMove, bestMove, onSwipe }: BoardProps) {
+export function Board({ fen, orientation, playedMove, bestMove, badge, onSwipe }: BoardProps) {
   const tokens = useThemeTokens(TOKENS)
   const animationMs = Number.parseFloat(tokens['--transition-piece']) || 0
 
@@ -87,6 +91,24 @@ export function Board({ fen, orientation, playedMove, bestMove, onSwipe }: Board
           numericNotationStyle: { ...NOTATION, position: 'absolute', top: 2, left: 3, userSelect: 'none' },
         }}
       />
+      {badge && <SquareBadge key={`${fen}|${badge.square}`} {...badge} orientation={orientation} />}
+    </div>
+  )
+}
+
+/**
+ * Drawn on a layer above the board rather than inside a square, so the
+ * neighbouring squares can't cover it and it can overhang the square's corner
+ * (CSS keeps it inside the board on the edge files and ranks).
+ */
+function SquareBadge({ square, type, orientation }: { square: string; type: Classification; orientation: 'white' | 'black' }) {
+  const file = square.charCodeAt(0) - 97
+  const rank = Number(square[1])
+  const col = orientation === 'white' ? file : 7 - file
+  const row = orientation === 'white' ? 8 - rank : rank - 1
+  return (
+    <div className="board__badge" style={{ '--col': col, '--row': row } as React.CSSProperties} aria-hidden="true">
+      <ClassIcon type={type} size="fill" />
     </div>
   )
 }

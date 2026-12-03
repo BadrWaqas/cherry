@@ -80,7 +80,7 @@
 .home__hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-4) 0 var(--space-2); }
 .home__mark { filter: drop-shadow(0 10px 24px var(--glow-wine)); }
 .home__title { margin: var(--space-2) 0 0; color: var(--color-text); line-height: 0; }
-.home__tagline { margin: var(--space-3) 0 0; max-width: 30rem; color: var(--color-text-muted); }
+.home__tagline { margin: var(--space-3) 0 0; max-width: 30rem; color: var(--color-text-muted); text-wrap: balance; }
 .home__card { padding: var(--space-2); }
 .home__panel { padding: var(--space-4) var(--space-2) var(--space-2); display: flex; flex-direction: column; gap: var(--space-3); }
 .home__form { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -91,7 +91,8 @@
 .home__account-row input { flex: 1 1 12rem; min-width: 0; }
 .home__account-row button { flex: 1 0 auto; }
 .home__error { margin: 0; }
-.home__footer { text-align: center; font-size: var(--font-size-sm); margin-top: var(--space-2); }
+.home__footer { text-align: center; font-size: var(--font-size-sm); margin-top: var(--space-1); }
+.home__footer a { display: inline-flex; align-items: center; min-height: var(--tap-min); }
 
 @media (min-width: 600px) {
   .home { padding-top: max(56px, env(safe-area-inset-top)); }
@@ -162,7 +163,7 @@
 }
 .loading__mark { animation: breathe 2.8s ease-in-out infinite; filter: drop-shadow(0 8px 20px var(--glow-wine)); }
 @keyframes breathe { 50% { transform: scale(1.06); } }
-.loading__title { margin: 0; font-size: var(--font-size-xl); overflow-wrap: anywhere; }
+.loading__title { margin: 0; font-size: var(--font-size-xl); overflow-wrap: anywhere; text-wrap: balance; }
 .loading__steps { list-style: none; margin: 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: var(--space-2); text-align: left; font-size: var(--font-size-sm); }
 .loading__step { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); }
 .loading__step.is-current { color: var(--color-text); font-weight: 600; }

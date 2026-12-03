@@ -10,8 +10,10 @@ Paste a PGN or pick a recent game from Chess.com or Lichess, and Cherry analyses
 - the best move named whenever you missed it, and a "Show best move" button that plays it, and the engine's line after it, on the board
 - move sounds (with a mute button that's remembered)
 - a summary with counts, the opening name and the key moments to jump to
+- **Retry the move**: on any Inaccuracy, Mistake, Miss or Blunder, play another move on the board and have it judged exactly like a review move, with a hint and a "Show answer" button, and a **Practice my mistakes** run through a game's errors with a score at the end
+- **My stats**: results, accuracy and mistakes across your last 25, 50 or 100 Chess.com or Lichess games, by opening, game phase, time control and time pressure, with the most common mistake types, and practice for all of them
 
-> **Status:** the engine, the analysis and the dark cherry design are done, on desktop and phone. Plain-English explanations, optional local-AI explanations and a "retry the move" mode are planned next.
+> **Status:** the engine, the analysis, the dark cherry design, My stats and Retry the move are done, on desktop and phone. Plain-English explanations and optional local-AI explanations are planned next.
 
 <p align="center">
   <img src="docs/screenshots/review-desktop.png" alt="Cherry's review screen on a laptop: the board with a blunder badge on the square the knight moved to, a rose arrow for the move played and a green arrow for the engine's best move, the card naming the best move with a Show best move button, the eval bar and graph, each player's accuracy and the move list" width="100%">
@@ -20,6 +22,12 @@ Paste a PGN or pick a recent game from Chess.com or Lichess, and Cherry analyses
   <img src="docs/screenshots/home.png" alt="Cherry's home screen: the cherry logo, tabs to paste a PGN or load Chess.com or Lichess games, and folded-away settings" width="62%">
   &nbsp;
   <img src="docs/screenshots/review-phone.png" alt="Cherry's review screen on a phone: the board fills the width with the eval bar above it and a blunder badge on the moved piece, the verdict and best move for the current move, section tabs and a sticky bar of move buttons" width="27%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/retry-desktop.png" alt="Retry the move on a laptop: the position before 9. Nh4, which was a mistake, with Nh4 played again and judged a mistake, and Try again, Hint and Show answer buttons" width="62%">
+  &nbsp;
+  <img src="docs/screenshots/retry-phone.png" alt="Retry the move on a phone: castling found, with a Best badge on the king and the message that O-O is the best move" width="27%">
 </p>
 
 <sub>Screenshots show a public Lichess game ([8J4hVkQd](https://lichess.org/8J4hVkQd)).</sub>
@@ -56,6 +64,8 @@ src/
     classify/    Lichess judgments + the Chess.com-style classifier, all thresholds in one file
     openings/    Opening book and names (Lichess chess-openings dataset)
     review/      Combines everything into a GameReview, finds key moments
+    stats/       My stats: clock times, game phases, mistake patterns, aggregations
+    retry/       Retry the move: playing an attempt and judging it like a review move
   engine/      UCI client, Web Worker engine pool, analyzeGame()
   sources/     Pasted PGN, Chess.com API, Lichess API → one shared game format
   ui/          React components and screens; all styling via CSS tokens in ui/theme/tokens.css
@@ -103,6 +113,56 @@ Measured with the speed-test page ([`/bench.html`](bench.html), not linked from 
 | Samsung Galaxy A54 (Chrome) | 42–95 s | **2.5–4.4 s** | 198 s → 199 s for all three |
 
 The final-number timings in this table were measured with the earlier final pass, which searched two lines in every position. The final pass now searches one line, plus the best *other* move only where "Great" needs it. On the A54 that is estimated to bring the final numbers from 199 s to about **135 s** for the three games (41 / 35 / 59 s per game), from runs on the simulated phone scaled by the measured A54-to-simulation ratio. It was adopted only after validation found no measure worse beyond noise (see [validation](#validation)). Chrome's CPU throttling doesn't slow Web Workers, so the simulated phone pins the browser to 4 performance and 4 efficiency cores of the laptop; the real A54 turned out about 2.5× slower than that. On the A54, 4 engines finished the final pass slightly faster than 5 or 6 (199 s against 204 s and 212 s for all three games).
+
+### My stats
+
+Enter a Chess.com or Lichess username, pick 25, 50 or 100 recent games and, if you like, one time control (bullet, blitz, rapid, daily, and classical on Lichess) and one colour. Games shorter than 6 moves each, unfinished games and custom start positions are left out.
+
+**Keeping it fast.** A full review of 50 games would take over half an hour on a phone (about 45 s a game on the A54), so My stats uses the review's own quick pass for each game: Stockfish Lite at depth 12, one line, the same first pass every review shows. The screen says so. Then:
+
+- a finished review already saved in the browser is used instead (at your depth, or the default one);
+- every new quick pass is saved, and a review you open later reuses it as its quick pass (the result is the same as searching again, because every search starts from a clean hash);
+- a short summary of each game is saved too, so coming back shows everything straight away instead of labelling every game again;
+- all positions of all games share one engine queue, newest games first, so no engine waits at the end of a game, and results appear game by game under a progress bar.
+
+Lichess's own stored analysis isn't used: it only names the engine's best move for moves Lichess flagged, which isn't enough for the mistake patterns, Best labels or practice, and mixing two engines would make the numbers less comparable.
+
+Measured on a Chess.com player's 50 most recent rapid games (about 75 positions each on average), from tapping the button:
+
+| | First results | All 50 games | Coming back |
+|---|---|---|---|
+| Laptop (i5-13420H, 6 engines) | 2.2 s | 43 s | 0.2 s |
+| Simulated phone (4 fast + 4 slow cores, 4 engines) | 2.2 s | 45 s | |
+| Samsung Galaxy A54 (estimate) | about 5 s | **about 1¾–2 minutes** | about a second |
+
+The A54 figure is the simulated phone's time multiplied by the 2.3–2.5× the real A54 measured slower than the simulation in the [speed](#speed) tests. The stats screen shows the time each run took on the device, so the real number is easy to check.
+
+**What it shows**, each with a one-line explanation on screen. Every number can be tapped to list the games or moves behind it, and each opens its normal review at that move.
+
+- **Headline:** games, wins / draws / losses, average accuracy, blunders per game.
+- **Openings:** results (score: win 1, draw ½) and average accuracy by opening family ("Sicilian Defense", from the deepest named opening position), as White and as Black. The best and worst openings are marked only among openings with at least 3 games (5 for 100 games), and only if they score above or below the player's overall score with that colour.
+- **Where mistakes happen:** inaccuracies, mistakes (with misses) and blunders per game that reached each phase. *Opening:* moves 1–10. *Endgame:* from the first position with 6 or fewer queens, rooks, bishops and knights left (both sides, kings and pawns not counted), and from then on. *Middlegame:* everything in between.
+- **Accuracy over time:** each game's accuracy, oldest to newest, with a 5-game moving average (10 for 80+ games), and average accuracy by time control.
+- **Time pressure:** from the `[%clk]` times in the PGN. A move is played *low on time* when the player had under 10% of the starting time left as the move began (under a minute in a 10-minute game, 18 s in 3+2). It compares the share of moves that were a Mistake, Miss or Blunder, low on time and not, once each side has at least 20 moves. Daily games and book moves are left out.
+- **Common mistake types**, checked only on moves rated Mistake, Miss or Blunder:
+  - *Left a piece hanging:* the move left at least a minor piece's worth of material to be won by captures (static exchange evaluation, compared with what was already hanging), and the engine's best reply is that capture.
+  - *Missed a winning capture:* the engine's best move captured something and won at least a minor piece's worth after the recaptures on that square.
+  - *Missed a forced mate* and *Allowed a forced mate*, from the engine's mate scores.
+  - Everything else is counted as "No simple pattern". Patterns that can't be read reliably from one engine line (forks, pins, back-rank weaknesses) are left out on purpose.
+
+Labels come from the quick pass, so a game's full review, which searches deeper, can rate a move differently.
+
+### Retry the move and practice
+
+On any move rated Inaccuracy, Mistake, Miss or Blunder, the move card has a **Retry** button. The board goes back to the position before the move, and you drag a piece or tap it and then a square (legal squares are dotted; promotions ask for the piece). Your move is judged exactly like a move in the review:
+
+- the position after it is searched by the same engine, at the same depth as the review (one line, from a clean hash, as in the review's final pass);
+- `classifyMove` labels it against the review's own evaluation of the position before, with the same best move, second-best line and opening book;
+- Best, Excellent and Good (and Great, Brilliant or Book) count as found; anything else says it's still not good enough and lets you try again. The move from the game reuses the review's own evaluation, so it always gets its review label.
+
+**Hint** rings the piece the engine would move; **Show answer** plays the engine's best move with its arrow. Moves play the usual move and capture sounds, and the label's badge appears on the square.
+
+**Practice my mistakes** goes through every Mistake, Miss and Blunder of the player at the bottom of the board (flip the board for the other side; inaccuracies can be included), and ends with a score such as "3 of 5 found". It opens once the full analysis has finished, so every label is final. My stats has the same practice across all the analysed games, newest first, 10 at a time; those positions are checked at the depth their stats came from.
 
 ### Win%
 

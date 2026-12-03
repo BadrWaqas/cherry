@@ -11,18 +11,19 @@ export function GameList({ games, onPick, username }: Props) {
   if (games.length === 0) return <p className="muted">No games found.</p>
   const me = username?.toLowerCase()
   return (
-    <ul className="game-list">
+    <ul className="game-list" aria-label="Games">
       {games.map((g) => {
         const outcome = me ? outcomeFor(g, me) : null
         return (
           <li key={g.id}>
             <button className="game-list__item" onClick={() => onPick(g)} disabled={!g.supported}>
               <span className="game-list__players">
-                {player(g.white.name, g.white.rating)} vs {player(g.black.name, g.black.rating)}
+                {player(g.white.name, g.white.rating)} <span className="muted">vs</span> {player(g.black.name, g.black.rating)}
               </span>
               <span className="game-list__meta muted">
+                {outcome && <span className={`game-list__outcome game-list__outcome--${outcome.toLowerCase()}`}>{outcome}</span>}
+                {outcome && ' · '}
                 {g.result}
-                {outcome && ` · ${outcome}`}
                 {g.speed && ` · ${g.speed}`}
                 {g.endTime && ` · ${g.endTime.toLocaleDateString()}`}
                 {!g.supported && ' · variant not supported'}

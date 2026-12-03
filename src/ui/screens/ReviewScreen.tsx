@@ -4,10 +4,14 @@ import type { GameSummary } from '../../sources/types'
 import { Board } from '../components/Board'
 import { EvalBar } from '../components/EvalBar'
 import { EvalGraph } from '../components/EvalGraph'
+import { BackIcon, FirstIcon, FlipIcon, LastIcon, NextIcon, PlusIcon, PrevIcon } from '../components/Icons'
+import { CherryMark, Wordmark } from '../components/Logo'
 import { MoveInfo } from '../components/MoveInfo'
 import { MoveList } from '../components/MoveList'
-import { Summary } from '../components/Summary'
+import { AccuracyHero, Breakdown, KeyMoments } from '../components/Summary'
+import { TabPanel, Tabs } from '../components/Tabs'
 import { useKeyboardNav } from '../hooks/useKeyboardNav'
+import { WIDE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 import type { Settings } from '../settings'
 import { chessComEstimate, type EstimateResult } from '../../core/accuracy/chessComEstimate'
 import type { Color } from '../../core/types'
@@ -28,6 +32,21 @@ interface Props {
   onBack: () => void
 }
 
+type Section = 'summary' | 'moves' | 'breakdown' | 'moments'
+
+// Phones get the summary as a tab under the board; wide screens always show the
+// accuracy and graph, so their tabs are the move list, the breakdown and key moments.
+const PHONE_TABS = [
+  ['summary', 'Summary'],
+  ['moves', 'Moves'],
+  ['moments', 'Key moments'],
+] as const
+const WIDE_TABS = [
+  ['moves', 'Moves'],
+  ['breakdown', 'Breakdown'],
+  ['moments', 'Key moments'],
+] as const
+
 export function ReviewScreen({ review, summary, engine, settings, refining, refineError, onFocus, username, onBack }: Props) {
   const { game, moves, whiteWin, evals } = review
   const last = moves.length
@@ -35,6 +54,12 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
   const [orientation, setOrientation] = useState<'white' | 'black'>(() =>
     username && game.black.toLowerCase() === username.toLowerCase() ? 'black' : 'white',
   )
+  const wide = useMediaQuery(WIDE_QUERY)
+  const [chosen, setChosen] = useState<Section | null>(null)
+  // A section that the other layout doesn't have falls back to its nearest match.
+  const section: Section = wide
+    ? chosen === 'summary' ? 'breakdown' : (chosen ?? 'moves')
+    : chosen === 'breakdown' ? 'summary' : (chosen ?? 'summary')
 
   const go = useCallback((p: number) => setPly(Math.max(0, Math.min(last, p))), [last])
   const nav = useMemo(
@@ -70,18 +95,59 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
 
   const current = ply > 0 ? moves[ply - 1] : null
   const position = game.positions[ply]
+  const siteName = summary.source === 'chesscom' ? 'Chess.com' : summary.source === 'lichess' ? 'Lichess' : undefined
+  const subtitle = [
+    game.result,
+    review.opening?.name,
+    `${engine} · depth ${review.depth}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  const accuracy = (
+    <AccuracyHero
+      review={review}
+      ratings={{ white: summary.white.rating, black: summary.black.rating }}
+      siteAccuracy={summary.siteAccuracy}
+      siteName={siteName}
+      estimates={estimates}
+    />
+  )
+  const graph = (
+    <div className="card graph-card">
+      <span className="graph-card__label label" aria-hidden="true">
+        Evaluation · {wide ? 'click' : 'tap'} to jump
+      </span>
+      <EvalGraph whiteWin={whiteWin} moves={moves} ply={ply} onSelect={go} />
+    </div>
+  )
 
   return (
-    <main className="review">
-      <header className="review__header">
-        <button onClick={onBack}>← New game</button>
-        <h2>
-          {game.white} vs {game.black} <span className="muted">{game.result}</span>
-        </h2>
-        <span className="muted review__engine">
-          {engine} · depth {review.depth}
+    <div className="review">
+      <header className="review__top">
+        <button className="review__back" onClick={onBack} aria-label="New game">
+          <span className="review__back-icon">
+            <BackIcon />
+          </span>
+          <span className="review__back-plus">
+            <PlusIcon />
+          </span>
+          <span className="review__back-label" aria-hidden="true">
+            New game
+          </span>
+        </button>
+        <span className="review__brand" aria-hidden="true">
+          <CherryMark size={30} />
+          <Wordmark height={24} className="review__wordmark" />
         </span>
+        <div className="review__title">
+          <h1>
+            {game.white} vs {game.black}
+          </h1>
+          <p className="muted">{subtitle}</p>
+        </div>
       </header>
+
       {refining && (
         <div className="review__refining" role="status">
           <span className="review__refining-dot" aria-hidden="true" />
@@ -98,8 +164,8 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
         </p>
       )}
 
-      <div className="review__layout">
-        <div className="review__board-area">
+      <main className="review__layout">
+        <section className="review__board-area" aria-label="Board">
           <div className="review__board-row">
             <EvalBar whiteWin={whiteWin[ply]} score={evals[ply].score} orientation={orientation} />
             <Board
@@ -107,40 +173,58 @@ export function ReviewScreen({ review, summary, engine, settings, refining, refi
               orientation={orientation}
               playedMove={current?.move.uci ?? null}
               bestMove={current && !current.isBook ? current.bestMove : null}
+              onSwipe={(d) => (d === 'next' ? nav.next() : nav.prev())}
             />
           </div>
-          <div className="review__controls">
+          <nav className="review__controls" aria-label="Move navigation">
             <button onClick={nav.first} aria-label="First move">
-              ⏮
+              <FirstIcon />
             </button>
             <button onClick={nav.prev} aria-label="Previous move">
-              ◀
+              <PrevIcon />
             </button>
-            <button onClick={nav.next} aria-label="Next move">
-              ▶
+            <button className="primary" onClick={nav.next} aria-label="Next move">
+              <NextIcon />
             </button>
             <button onClick={nav.last} aria-label="Last move">
-              ⏭
+              <LastIcon />
             </button>
             <button onClick={nav.flip} aria-label="Flip board">
-              ⇅
+              <FlipIcon />
             </button>
-          </div>
-          <EvalGraph whiteWin={whiteWin} moves={moves} ply={ply} onSelect={go} />
-        </div>
+          </nav>
+          {wide ? graph : <MoveInfo move={current} />}
+        </section>
 
-        <aside className="review__side">
-          <MoveInfo move={current} />
-          <MoveList moves={moves} ply={ply} onSelect={go} />
-          <Summary
-            review={review}
-            onJump={go}
-            siteAccuracy={summary.siteAccuracy}
-            siteName={summary.source === 'chesscom' ? 'Chess.com' : summary.source === 'lichess' ? 'Lichess' : undefined}
-            estimates={estimates}
+        <aside className="review__side" aria-label="Review">
+          {wide && <MoveInfo move={current} />}
+          {wide && accuracy}
+          <Tabs
+            tabs={wide ? WIDE_TABS : PHONE_TABS}
+            value={section}
+            onChange={setChosen}
+            label="Review sections"
+            idBase="review"
+            className="review__tabs"
           />
+          <TabPanel idBase="review" value={section} className={`review__panel review__panel--${section}`}>
+            {section === 'summary' && (
+              <>
+                {accuracy}
+                {graph}
+                <Breakdown review={review} />
+              </>
+            )}
+            {section === 'moves' && (
+              <div className="card move-list-card">
+                <MoveList moves={moves} ply={ply} onSelect={go} />
+              </div>
+            )}
+            {section === 'breakdown' && <Breakdown review={review} />}
+            {section === 'moments' && <KeyMoments review={review} onJump={go} />}
+          </TabPanel>
         </aside>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }

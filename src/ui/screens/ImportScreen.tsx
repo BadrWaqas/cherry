@@ -4,10 +4,18 @@ import { fetchLichessGames } from '../../sources/lichess'
 import { summariesFromPgn } from '../../sources/pgnInput'
 import type { GameSummary } from '../../sources/types'
 import { GameList } from '../components/GameList'
+import { CherryMark, Wordmark } from '../components/Logo'
 import { SettingsPanel } from '../components/SettingsPanel'
+import { TabPanel, Tabs } from '../components/Tabs'
 import type { Settings } from '../settings'
 
 type Tab = 'pgn' | 'chesscom' | 'lichess'
+
+const TABS = [
+  ['pgn', 'Paste PGN'],
+  ['chesscom', 'Chess.com'],
+  ['lichess', 'Lichess'],
+] as const
 
 interface Props {
   settings: Settings
@@ -55,71 +63,96 @@ export function ImportScreen({ settings, onSettings, onPick, error }: Props) {
     }
   }
 
+  const site = tab === 'chesscom' ? 'Chess.com' : 'Lichess'
+
   return (
-    <main className="import">
-      <h1 className="app-title">Cherry</h1>
-      <p className="muted">Free chess game review. Stockfish runs in your browser, so nothing is uploaded.</p>
+    <main className="home">
+      <header className="home__hero">
+        <CherryMark size={76} className="home__mark" />
+        <h1 className="home__title">
+          <Wordmark height={58} />
+          <span className="visually-hidden">Cherry</span>
+        </h1>
+        <p className="home__tagline">Free chess game review. Stockfish runs in your browser, so nothing is uploaded.</p>
+      </header>
 
-      <div className="tabs" role="tablist">
-        {(
-          [
-            ['pgn', 'Paste PGN'],
-            ['chesscom', 'Chess.com'],
-            ['lichess', 'Lichess'],
-          ] as const
-        ).map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'is-active' : ''}`} onClick={() => switchTab(t)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <section className="card home__card" aria-label="Choose a game">
+        <Tabs tabs={TABS} value={tab} onChange={switchTab} label="Where the game comes from" idBase="import" className="home__tabs" />
 
-      <section className="import__panel" role="tabpanel">
-        {tab === 'pgn' ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              loadPgn()
-            }}
-          >
-            <label className="visually-hidden" htmlFor="pgn">
-              PGN
-            </label>
-            <textarea
-              id="pgn"
-              className="import__pgn"
-              rows={10}
-              placeholder={'[Event "..."]\n\n1. e4 e5 2. Nf3 ...'}
-              value={pgn}
-              onChange={(e) => setPgn(e.target.value)}
-            />
-            <button className="primary" type="submit" disabled={!pgn.trim()}>
-              Review game
-            </button>
-          </form>
-        ) : (
-          <form
-            className="import__account"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void loadAccount()
-            }}
-          >
-            <label>
-              {tab === 'chesscom' ? 'Chess.com' : 'Lichess'} username{' '}
-              <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" spellCheck={false} />
-            </label>
-            <button className="primary" type="submit" disabled={busy || !username.trim()}>
-              {busy ? 'Loading…' : 'Find games'}
-            </button>
-          </form>
-        )}
+        <TabPanel idBase="import" value={tab} className="home__panel">
+          {tab === 'pgn' ? (
+            <form
+              className="home__form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                loadPgn()
+              }}
+            >
+              <label className="home__label" htmlFor="pgn">
+                Paste a game in PGN format
+              </label>
+              <textarea
+                id="pgn"
+                className="home__pgn"
+                rows={8}
+                placeholder={'[Event "..."]\n\n1. e4 e5 2. Nf3 ...'}
+                value={pgn}
+                onChange={(e) => setPgn(e.target.value)}
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+              <button className="primary home__submit" type="submit" disabled={!pgn.trim()}>
+                Review game
+              </button>
+            </form>
+          ) : (
+            <form
+              className="home__form home__form--account"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void loadAccount()
+              }}
+            >
+              <label className="home__label" htmlFor="username">
+                {site} username
+              </label>
+              <div className="home__account-row">
+                <input
+                  id="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="search"
+                  placeholder="Your username"
+                />
+                <button className="primary" type="submit" disabled={busy || !username.trim()}>
+                  {busy ? 'Loading…' : 'Find games'}
+                </button>
+              </div>
+            </form>
+          )}
 
-        {(message || error) && <p className="error">{message ?? error}</p>}
-        {games && <GameList games={games} onPick={(g) => onPick(g, tab === 'pgn' ? undefined : username)} username={username} />}
+          {(message || error) && (
+            <p className="error home__error" role="alert">
+              {message ?? error}
+            </p>
+          )}
+          {games && <GameList games={games} onPick={(g) => onPick(g, tab === 'pgn' ? undefined : username)} username={username} />}
+        </TabPanel>
       </section>
 
       <SettingsPanel settings={settings} onChange={onSettings} />
+
+      <footer className="home__footer muted">
+        Free and open source ·{' '}
+        <a href="https://github.com/BadrWaqas/cherry" rel="noopener">
+          Source on GitHub
+        </a>
+      </footer>
     </main>
   )
 }

@@ -10,9 +10,24 @@ interface Props {
 }
 
 export function MoveList({ moves, ply, onSelect }: Props) {
+  const listRef = useRef<HTMLOListElement>(null)
   const activeRef = useRef<HTMLButtonElement>(null)
+
+  // Keep the current move in view, scrolling only the list's own box (when it has one).
+  // Scrolling the page instead would push the board away on phones.
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest' })
+    const box = listRef.current?.parentElement
+    const active = activeRef.current
+    if (!box || box.scrollHeight <= box.clientHeight) return
+    if (!active) {
+      box.scrollTop = 0
+      return
+    }
+    const boxRect = box.getBoundingClientRect()
+    const rect = active.getBoundingClientRect()
+    const margin = rect.height
+    if (rect.top < boxRect.top + margin) box.scrollTop -= boxRect.top + margin - rect.top
+    else if (rect.bottom > boxRect.bottom - margin) box.scrollTop += rect.bottom - (boxRect.bottom - margin)
   }, [ply])
 
   // Group into rows by move number; a game may start with Black to move.
@@ -48,7 +63,7 @@ export function MoveList({ moves, ply, onSelect }: Props) {
     )
 
   return (
-    <ol className="move-list">
+    <ol className="move-list" ref={listRef} aria-label="Moves">
       {rows.map((r) => (
         <li key={`${r.number}-${r.white?.ply ?? r.black?.ply}`} className="move-list__row">
           <span className="move-list__number">{r.number}.</span>

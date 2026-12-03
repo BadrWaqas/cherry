@@ -7,8 +7,8 @@ import { ClassIcon } from './ClassIcon'
 export function MoveInfo({ move }: { move: MoveReview | null }) {
   if (!move) {
     return (
-      <div className="move-info">
-        <p className="muted">Starting position. Use → or click a move to step through the game.</p>
+      <div className="card move-info move-info--start">
+        <p className="muted">Starting position. Step through with the arrows, a swipe on the board, or a tap on any move.</p>
       </div>
     )
   }
@@ -18,17 +18,20 @@ export function MoveInfo({ move }: { move: MoveReview | null }) {
   const isBad = ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(classification)
 
   return (
-    <div className="move-info">
+    <div className="card move-info" aria-live="polite">
       <div className="move-info__head">
         <ClassIcon type={classification} size="md" />
-        <strong>
+        <strong className="move-info__verdict">
           {moveText} {VERDICT[classification]}
         </strong>
         <span className="move-info__eval">{formatScore(move.scoreAfter)}</span>
       </div>
       <ul className="move-info__facts">
         {showBest && (
-          <li>{isBad ? `Best was ${move.bestMoveSan}` : `Engine’s top choice: ${move.bestMoveSan}`}</li>
+          <li>
+            {isBad ? 'Best was ' : 'Engine’s top choice: '}
+            <span className="move-info__best">{move.bestMoveSan}</span>
+          </li>
         )}
         {facts.deliversMate && <li>Checkmate.</li>}
         {facts.missedMateIn != null && <li>Missed a forced mate in {facts.missedMateIn}.</li>}
